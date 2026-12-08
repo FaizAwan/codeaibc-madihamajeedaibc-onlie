@@ -1,148 +1,158 @@
-/**
- * common.js: shared helpers for every page.
- * Brand name is defined once here (SITE_NAME) so it can be changed in one place.
- */
+/* ==========================================================================
+   CodeAIBC Studio: shared helpers used by every page
+   ========================================================================== */
 
-const SITE_NAME = 'Madi Mart';
+/* ---- Brand (logo) -------------------------------------------------------
+   The logo is an inline SVG mark plus a two-tone wordmark. Pages keep using
+   the .brand, .brand-icon and .brand-accent hooks, so only this file needs
+   to change when the logo changes. */
+const SITE_BRAND = {
+  name: 'Madi',
+  accent: 'Mart'
+};
 
-/** Returns the brand HTML used in headers and footers. */
+function brandMarkSVG() {
+  // Rounded tile with a shopping bag: a clean, scalable mark that reads well
+  // at 32px in the header and 64px in the auth cards.
+  return `
+    <svg viewBox="0 0 40 40" width="28" height="28" aria-hidden="true" focusable="false">
+      <rect x="0" y="0" width="40" height="40" rx="11" fill="currentColor"/>
+      <path d="M13.5 15.5h13l-1.2 11.2a2 2 0 0 1-2 1.8h-6.6a2 2 0 0 1-2-1.8L13.5 15.5z" fill="#ffffff" fill-opacity="0.95"/>
+      <path d="M16.5 15.5v-1.8a3.5 3.5 0 0 1 7 0v1.8" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="17.2" cy="21.4" r="1.1" fill="currentColor"/>
+      <circle cx="22.8" cy="21.4" r="1.1" fill="currentColor"/>
+    </svg>`;
+}
+
 function brandHTML() {
   return `
-    <span class="brand-icon" aria-hidden="true">M</span>
-    <span class="brand-text">Madi<span class="brand-accent"> Mart</span></span>
-  `;
+    <span class="brand-icon">${brandMarkSVG()}</span>
+    <span class="brand-text">${SITE_BRAND.name}<span class="brand-accent">${SITE_BRAND.accent}</span></span>`;
 }
 
-/** Fills every element with class "brand" and updates the document title. */
 function applyBrand() {
-  document.querySelectorAll('.brand').forEach((el) => {
+  document.querySelectorAll('.brand').forEach(el => {
+    el.setAttribute('href', el.getAttribute('href') || 'index.html');
+    el.setAttribute('aria-label', `${SITE_BRAND.name}${SITE_BRAND.accent} home`);
     el.innerHTML = brandHTML();
-    el.setAttribute('aria-label', SITE_NAME);
   });
-  document.querySelectorAll('[data-site-name]').forEach((el) => {
-    el.textContent = SITE_NAME;
-  });
-  if (!document.title.includes(SITE_NAME)) {
-    document.title = `${document.title.split('|')[0].trim()} | ${SITE_NAME}`;
-  }
 }
 
-/** Escapes a string for safe insertion into HTML. */
+/* ---- Escaping ---------------------------------------------------------- */
 function esc(value) {
-  return String(value ?? '').replace(/[&<>"']/g, (c) => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-  }[c]));
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
 }
 
-/** Small wrapper around fetch for JSON APIs with relative paths. */
-async function api(url, options = {}) {
-  const res = await fetch(url, {
-    headers: { 'Content-Type': 'application/json' },
-    credentials: 'same-origin',
-    ...options,
-    body: options.body && typeof options.body !== 'string'
-      ? JSON.stringify(options.body)
-      : options.body,
-  });
-  let data = {};
-  try { data = await res.json(); } catch (_) { /* non-JSON response */ }
-  if (!res.ok) throw new Error(data.message || `Request failed (${res.status})`);
+/* ---- API helper -------------------------------------------------------- */
+async function api(path, options = {}) {
+  const init = {
+    method: options.method || 'GET',
+    headers: { 'Accept': 'application/json' },
+    credentials: 'same-origin'
+  };
+  if (options.body !== undefined) {
+    init.headers['Content-Type'] = 'application/json';
+    init.body = JSON.stringify(options.body);
+  }
+  const res = await fetch(`api/${path}`, init);
+  let data = null;
+  try { data = await res.json(); } catch (_) { data = null; }
+  if (!res.ok) {
+    const err = new Error((data && data.error) || `Request failed (${res.status})`);
+    err.status = res.status;
+    err.data = data;
+    throw err;
+  }
   return data;
 }
 
-/** Shows a temporary alert box (success or error). */
-function showAlert(message, type = 'success') {
-  let box = document.querySelector('.alert-box');
+/* ---- Alerts / toasts ---------------------------------------------------
+   Uses the #alert element in the page when present, otherwise creates one. */
+function showAlert(message, type = 'info') {
+  let box = document.getElementById('alert');
   if (!box) {
     box = document.createElement('div');
+    box.id = 'alert';
     box.className = 'alert-box';
     box.setAttribute('role', 'status');
     box.setAttribute('aria-live', 'polite');
     document.body.appendChild(box);
   }
   box.textContent = message;
-  box.dataset.type = type;
-  box.classList.add('show');
+  box.className = `alert-box show alert-${type}`;
   clearTimeout(box._timer);
-  box._timer = setTimeout(() => box.classList.remove('show'), 3500);
+  box._timer = setTimeout(() => box.classList.remove('show'), 3800);
 }
 
-/** Filters table rows by search text. */
-function filterTable(input, tableId) {
-  const term = input.value.trim().toLowerCase();
-  document.querySelectorAll(`#${tableId} tbody tr`).forEach((row) => {
-    row.hidden = term !== '' && !row.textContent.toLowerCase().includes(term);
+/* ---- Tables ------------------------------------------------------------ */
+function filterTable(inputId, tableId) {
+  const input = document.getElementById(inputId);
+  const table = document.getElementById(tableId);
+  if (!input || !table) return;
+  const q = input.value.trim().toLowerCase();
+  table.querySelectorAll('tbody tr').forEach(row => {
+    row.hidden = q !== '' && !row.textContent.toLowerCase().includes(q);
   });
 }
 
+/* ---- Modals ------------------------------------------------------------ */
 function openModal(id) {
-  const el = document.getElementById(id);
-  if (el) { el.classList.add('open'); el.setAttribute('aria-hidden', 'false'); }
+  const m = document.getElementById(id);
+  if (m) m.classList.add('open');
 }
-
 function closeModal(id) {
-  const el = document.getElementById(id);
-  if (el) { el.classList.remove('open'); el.setAttribute('aria-hidden', 'true'); }
+  const m = document.getElementById(id);
+  if (m) m.classList.remove('open');
 }
 
+/* ---- Print ------------------------------------------------------------- */
 function printReport() {
   window.print();
 }
 
-/** Renders the Login or Logout item in the sidebar, based on session state. */
+/* ---- Sidebar auth (logged-in state) ------------------------------------ */
 function renderSidebarAuth(user) {
-  const list = document.getElementById('sidebar-auth');
-  if (!list) return;
-  const onLoginPage = location.pathname.endsWith('/login.html');
-
-  if (user) {
-    list.innerHTML = `
-      <li>
-        <button type="button" class="nav-link nav-link-button" id="sidebar-logout">
-          <span class="nav-icon" aria-hidden="true">&#x23FB;</span>
-          <span>Logout</span>
-        </button>
-      </li>`;
-    document.getElementById('sidebar-logout')
-      .addEventListener('click', sidebarLogout);
-  } else {
-    list.innerHTML = `
-      <li>
-        <a href="login.html" class="nav-link${onLoginPage ? ' active' : ''}"
-           ${onLoginPage ? 'aria-current="page"' : ''}>
-          <span class="nav-icon" aria-hidden="true">&#x1F511;</span>
-          <span>Login</span>
-        </a>
-      </li>`;
+  const slot = document.getElementById('sidebar-auth');
+  if (!slot) return;
+  if (!user) {
+    slot.innerHTML = `
+      <a class="nav-link" href="login.html"><span class="nav-icon" aria-hidden="true">&#128273;</span> Sign in</a>
+      <a class="nav-link" href="signup.html"><span class="nav-icon" aria-hidden="true">&#10024;</span> Create account</a>`;
+    return;
   }
+  slot.innerHTML = `
+    <span class="nav-link nav-user">Signed in as <strong>${esc(user.name || user.email || 'Buyer')}</strong></span>
+    <button type="button" class="nav-link nav-link-button" id="sidebar-logout">
+      <span class="nav-icon" aria-hidden="true">&#128682;</span> Logout
+    </button>`;
+  document.getElementById('sidebar-logout').addEventListener('click', sidebarLogout);
 }
 
-/** Logs the user out and returns to the login page. */
-async function sidebarLogout(event) {
-  const btn = event.currentTarget;
-  btn.classList.add('loading');
-  btn.disabled = true;
+async function sidebarLogout() {
+  const btn = document.getElementById('sidebar-logout');
+  if (btn) { btn.classList.add('loading'); btn.disabled = true; }
   try {
-    await api('api/auth/logout.php', { method: 'POST' });
-    showAlert('You have been logged out.', 'success');
-    setTimeout(() => { location.href = 'login.html'; }, 600);
-  } catch (err) {
-    showAlert(err.message || 'Logout failed. Please try again.', 'error');
-    btn.classList.remove('loading');
-    btn.disabled = false;
+    await api('auth/logout.php', { method: 'POST' });
+    showAlert('You have been signed out.', 'success');
+  } catch (_) {
+    showAlert('Could not sign out. Please try again.', 'error');
+  } finally {
+    setTimeout(() => { window.location.href = 'login.html'; }, 400);
   }
 }
 
-/** Checks the session on load and fills the sidebar accordingly. */
 async function initSidebarAuth() {
   try {
-    const data = await api('api/auth/me.php');
-    renderSidebarAuth(data.user || null);
+    const me = await api('auth/me.php');
+    renderSidebarAuth(me && me.user ? me.user : null);
   } catch (_) {
     renderSidebarAuth(null);
   }
 }
 
+/* ---- Boot -------------------------------------------------------------- */
 document.addEventListener('DOMContentLoaded', () => {
   applyBrand();
   if (document.getElementById('sidebar-auth')) initSidebarAuth();
