@@ -1,21 +1,17 @@
 # Madi Mart
 
-Madi Mart is a pink-themed e-commerce web app with a public website and a buyer dashboard. Customers can browse products, place orders, track order status, request returns, and contact support.
-
-## Features
-
-- Public pages: home, about, features, services and contact
-- Signup, login and logout with a sidebar Login/Logout item
-- Buyer dashboard, shop, orders and returns
-- PHP API with prepared MySQL statements
+Madi Mart is an online marketplace web application built with plain HTML, StyleX CSS, JavaScript (fetch with JSON) and PHP with MySQL.
 
 ## Setup
 
-1. Import `database/schema.sql` and optionally `database/seed.sql` into MySQL.
-2. Update `config/config.php` with your database credentials. The brand name is set once in `SITE_NAME`.
-3. Serve the project folder with a local PHP server, for example `php -S localhost:8000`.
-4. Open `http://localhost:8000/index.html`.
+1. Create the database and import `database/schema.sql` (and optionally `database/seed.sql`).
+2. Copy `config/.env.example` to `config/.env` and set your database details.
+3. Run locally with `php -S localhost:8000` and open `http://localhost:8000/index.html`.
 
-## Theme
+## Structure
 
-Colours are defined as design tokens in `css/stylex.css` (the `--pink-*` scale and the semantic `--primary` colour).
+- `api/` - PHP endpoints that return JSON
+- `app/buyer/` - buyer screens (dashboard, shop, orders, returns)
+- `js/` - page scripts that call the API with fetch
+- `css/stylex.css` - the shared stylesheet
+- `database/` - schema and seed data

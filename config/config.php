@@ -1,17 +1,22 @@
 <?php
-/**
- * Central site configuration.
- * Change SITE_NAME here and every page/API that reads it will update.
- */
+// Global application settings.
+// Keep this file small and easy to read.
 
-declare(strict_types=1);
+// The public name of the site. Shown in page titles, headers and emails.
+const APP_NAME = 'Madi Mart';
 
-const SITE_NAME    = 'Madi Mart';
-const SITE_TAGLINE = 'Shop smart. Shop pink.';
-const SITE_URL     = 'https://example.com/';
+// Base settings (add more as your project grows).
+const APP_ENV = 'local';        // 'local' or 'production'
+const APP_DEBUG = true;          // show error details only while developing
 
-const DB_HOST = 'localhost';
-const DB_NAME = 'madi_mart';
-const DB_USER = 'root';
-const DB_PASS = '';
-const DB_CHARSET = 'utf8mb4';
+// Set the default timezone for dates and times.
+date_default_timezone_set('Asia/Karachi');
+
+// Show errors only in local development. Never expose them in production.
+if (APP_DEBUG) {
+    ini_set('display_errors', '1');
+    error_reporting(E_ALL);
+} else {
+    ini_set('display_errors', '0');
+    error_reporting(0);
+}
