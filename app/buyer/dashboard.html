@@ -3,129 +3,43 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard | Madi Mart</title>
-  <meta name="description" content="Manage your Madi Mart account, view your stats and add new products to the catalogue.">
-  <meta name="robots" content="noindex, nofollow">
-  <link rel="canonical" href="https://codeaibc.commandercity.org/madihamajeedaibc/onlie/app/buyer/dashboard.html">
+  <title>Buyer Dashboard | CodeAIBC</title>
+  <meta name="description" content="Your CodeAIBC buyer dashboard: orders, returns and shopping.">
   <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../css/stylex.css">
 </head>
 <body>
-  <header class="site-header">
-    <div class="container nav-row">
-      <a href="../../index.html" class="brand" aria-label="Madi Mart home"></a>
-      <nav class="main-nav" aria-label="Main navigation">
-        <a href="dashboard.html" aria-current="page">Dashboard</a>
-        <a href="shop.html">Shop</a>
-        <a href="orders.html">Orders</a>
-        <a href="returns.html">Returns</a>
-        <a href="../../login.html" class="side-login">Login</a>
-      </nav>
-      <button type="button" class="btn btn-secondary btn-sm" id="logout-btn">Log out</button>
-    </div>
-  </header>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <a href="../../index.html" class="brand" aria-label="CodeAIBC home"></a>
 
-  <main class="container page">
-    <header class="page-head">
-      <h1>Dashboard</h1>
-      <p class="muted">Your account at a glance, plus a quick way to add products.</p>
-    </header>
-
-    <section class="stats-grid" aria-label="Account statistics">
-      <article class="card stat-card">
-        <p class="stat-label">Total orders</p>
-        <p class="stat-value" id="stat-orders">0</p>
-      </article>
-      <article class="card stat-card">
-        <p class="stat-label">Total spent</p>
-        <p class="stat-value" id="stat-spent">PKR 0</p>
-      </article>
-      <article class="card stat-card">
-        <p class="stat-label">Returns</p>
-        <p class="stat-value" id="stat-returns">0</p>
-      </article>
-    </section>
-
-    <div id="alert" class="alert" role="status" aria-live="polite" hidden></div>
-
-    <section class="two-col" aria-labelledby="add-product-title">
-      <article class="card">
-        <h2 id="add-product-title">Add a product</h2>
-        <p class="muted">Fill in the details below. Fields marked * are required.</p>
-
-        <form id="add-product-form" novalidate class="form-grid">
-          <div class="field">
-            <label for="p-name">Product name <span class="req" aria-hidden="true">*</span></label>
-            <input id="p-name" name="name" type="text" required minlength="2" maxlength="120"
-                   autocomplete="off" aria-describedby="p-name-hint p-name-error">
-            <p id="p-name-hint" class="hint">Between 2 and 120 characters.</p>
-            <p id="p-name-error" class="field-error" aria-live="polite"></p>
-          </div>
-
-          <div class="field">
-            <label for="p-description">Description</label>
-            <textarea id="p-description" name="description" rows="4" maxlength="1000"
-                      aria-describedby="p-description-hint p-description-error"></textarea>
-            <p id="p-description-hint" class="hint">Optional. Up to 1000 characters.</p>
-            <p id="p-description-error" class="field-error" aria-live="polite"></p>
-          </div>
-
-          <div class="field-row">
-            <div class="field">
-              <label for="p-price">Price (PKR) <span class="req" aria-hidden="true">*</span></label>
-              <input id="p-price" name="price" type="text" inputmode="decimal" required
-                     placeholder="0.00" aria-describedby="p-price-hint p-price-error">
-              <p id="p-price-hint" class="hint">Positive, up to two decimals.</p>
-              <p id="p-price-error" class="field-error" aria-live="polite"></p>
-            </div>
-
-            <div class="field">
-              <label for="p-stock">Stock quantity <span class="req" aria-hidden="true">*</span></label>
-              <input id="p-stock" name="stock" type="text" inputmode="numeric" required
-                     placeholder="0" aria-describedby="p-stock-hint p-stock-error">
-              <p id="p-stock-hint" class="hint">Whole number, zero or more.</p>
-              <p id="p-stock-error" class="field-error" aria-live="polite"></p>
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="p-category">Category</label>
-            <input id="p-category" name="category" type="text" maxlength="60"
-                   aria-describedby="p-category-error">
-            <p id="p-category-error" class="field-error" aria-live="polite"></p>
-          </div>
-
-          <div class="field">
-            <label for="p-image">Image URL</label>
-            <input id="p-image" name="image_url" type="url" maxlength="255" placeholder="https://"
-                   aria-describedby="p-image-hint p-image-error">
-            <p id="p-image-hint" class="hint">Optional. Must start with http:// or https://.</p>
-            <p id="p-image-error" class="field-error" aria-live="polite"></p>
-          </div>
-
-          <div class="form-actions">
-            <button type="submit" class="btn" id="add-product-btn">Add product</button>
-            <button type="reset" class="btn btn-secondary" id="reset-product-btn">Clear form</button>
-          </div>
-        </form>
-
-        <div id="add-product-success" class="success-box" role="status" aria-live="polite" hidden>
-          <p><strong>Product saved.</strong> It is now visible in the shop.</p>
-          <a href="shop.html" class="btn btn-sm">View in shop</a>
-        </div>
-      </article>
-
-      <aside class="card" aria-labelledby="tips-title">
-        <h2 id="tips-title">Tips for a great listing</h2>
-        <ul class="tips">
-          <li>Use a clear, specific product name.</li>
-          <li>Add a short description so buyers know what they get.</li>
-          <li>Keep stock up to date to avoid failed orders.</li>
-          <li>Use an image link that loads over https.</li>
+      <nav aria-label="Buyer navigation">
+        <ul>
+          <li><a href="dashboard.html" class="nav-link active" aria-current="page"><span>Dashboard</span></a></li>
+          <li><a href="shop.html" class="nav-link"><span>Shop</span></a></li>
+          <li><a href="orders.html" class="nav-link"><span>My Orders</span></a></li>
+          <li><a href="returns.html" class="nav-link"><span>Returns</span></a></li>
         </ul>
-      </aside>
-    </section>
-  </main>
+      </nav>
+
+      <div class="sidebar-footer">
+        <ul id="sidebar-auth" style="list-style:none;margin:0;padding:0;"></ul>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div id="alert" class="alert" hidden role="status" aria-live="polite"></div>
+      <h1>Dashboard</h1>
+      <div class="card">
+        <p>Welcome back. Use the sidebar to browse the shop, track orders or manage returns.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-top:20px;">
+        <div class="card"><p class="badge">Orders</p><h2 id="stat-orders">0</h2></div>
+        <div class="card"><p class="badge">Total spent</p><h2 id="stat-spent">0</h2></div>
+        <div class="card"><p class="badge">Returns</p><h2 id="stat-returns">0</h2></div>
+      </div>
+    </main>
+  </div>
 
   <script src="../../js/common.js"></script>
   <script src="../../js/app.js"></script>

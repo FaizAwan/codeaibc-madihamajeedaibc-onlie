@@ -1,37 +1,28 @@
-// Shared helpers for every Madi Mart page: brand logo, API calls, alerts, modal and utilities.
+/* ===========================================================
+   common.js - shared helpers used on every page
+   =========================================================== */
 
-// Inline pink logo: a shopping-bag mark with a bold "M" monogram.
-function brandHTML(showWord = true) {
-  const icon = `
-    <svg class="brand-icon" viewBox="0 0 40 40" role="img" aria-label="Madi Mart logo" focusable="false">
-      <defs>
-        <linearGradient id="mm-grad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#fb7299"/>
-          <stop offset="1" stop-color="#be124a"/>
-        </linearGradient>
-      </defs>
-      <rect x="2" y="2" width="36" height="36" rx="11" fill="url(#mm-grad)"/>
-      <path d="M13 15h14l1.5 15H11.5z" fill="#ffffff" opacity="0.95"/>
-      <path d="M16 15c0-4 8-4 8 0" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
-      <path d="M16 27V19l4 4 4-4v8" fill="none" stroke="#e11d5f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-      <circle cx="31" cy="9" r="3" fill="#fb923c"/>
-    </svg>`;
-  const word = showWord
-    ? `<span class="brand-word">Madi</span><span class="brand-accent">Mart</span>`
-    : "";
-  return `${icon}${word}`;
+/* ---------- Brand ---------- */
+function brandHTML() {
+  return `
+    <span class="brand-icon" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+        <rect x="3" y="3" width="8" height="8" rx="2" fill="currentColor"/>
+        <rect x="13" y="3" width="8" height="8" rx="2" fill="currentColor" opacity=".6"/>
+        <rect x="3" y="13" width="8" height="8" rx="2" fill="currentColor" opacity=".6"/>
+        <rect x="13" y="13" width="8" height="8" rx="2" fill="currentColor"/>
+      </svg>
+    </span>
+    <span class="brand-word">Code<span class="brand-accent">AIBC</span></span>`;
 }
 
-// Fill every .brand element with the logo and wordmark.
 function applyBrand() {
-  document.querySelectorAll(".brand").forEach((el) => {
-    el.setAttribute("aria-label", "Madi Mart home");
-    if (!el.getAttribute("href")) el.setAttribute("href", "./index.html");
-    el.innerHTML = brandHTML(true);
+  document.querySelectorAll(".brand").forEach(el => {
+    el.innerHTML = brandHTML();
   });
 }
 
-// Escape user-provided text before putting it into HTML.
+/* ---------- Escaping ---------- */
 function esc(value) {
   return String(value ?? "")
     .replace(/&/g, "&amp;")
@@ -41,79 +32,154 @@ function esc(value) {
     .replace(/'/g, "&#39;");
 }
 
-// Call a JSON API endpoint with cookies enabled and return the parsed body.
+/* ---------- API helper ---------- */
 async function api(url, options = {}) {
-  const init = {
+  const res = await fetch(url, {
     credentials: "same-origin",
-    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    headers: { "Content-Type": "application/json", ...(options.headers || {}) },
     ...options,
-  };
-  if (init.body && typeof init.body !== "string") init.body = JSON.stringify(init.body);
-  const res = await fetch(url, init);
-  let data = {};
-  try { data = await res.json(); } catch (_) { data = {}; }
-  if (!res.ok) throw new Error(data.error || data.message || `Request failed (${res.status})`);
+  });
+  let data = null;
+  try {
+    data = await res.json();
+  } catch (_) {
+    data = null;
+  }
+  if (!res.ok) {
+    throw new Error((data && data.message) || `Request failed (${res.status})`);
+  }
   return data;
 }
 
-// Show a short toast message in #alert.
-function showAlert(message, type = "success") {
+/* ---------- Alerts ---------- */
+function showAlert(message, type = "info") {
   const box = document.getElementById("alert");
-  if (!box) { window.alert(message); return; }
-  box.className = `alert ${type}`;
-  box.setAttribute("role", type === "error" ? "alert" : "status");
+  if (!box) return;
+  box.className = `alert alert-${type}`;
   box.textContent = message;
-  box.style.display = "block";
-  clearTimeout(showAlert._timer);
-  showAlert._timer = setTimeout(() => { box.style.display = "none"; }, 3500);
+  box.hidden = false;
+  clearTimeout(showAlert._t);
+  showAlert._t = setTimeout(() => { box.hidden = true; }, 4000);
 }
 
-// Filter table rows by the text typed in an input.
-function filterTable(input, tableId) {
-  const term = input.value.trim().toLowerCase();
-  document.querySelectorAll(`#${tableId} tbody tr`).forEach((row) => {
-    row.style.display = row.textContent.toLowerCase().includes(term) ? "" : "none";
+/* ---------- Table filter ---------- */
+function filterTable(inputId, tableId) {
+  const input = document.getElementById(inputId);
+  const table = document.getElementById(tableId);
+  if (!input || !table) return;
+  input.addEventListener("input", () => {
+    const q = input.value.trim().toLowerCase();
+    table.querySelectorAll("tbody tr").forEach(row => {
+      row.hidden = q !== "" && !row.textContent.toLowerCase().includes(q);
+    });
   });
 }
 
-// Open the shared modal with a title and HTML body.
-function openModal(title, bodyHtml) {
-  const modal = document.getElementById("modal");
-  if (!modal) return;
-  document.getElementById("modal-title").textContent = title;
-  document.getElementById("modal-body").innerHTML = bodyHtml;
-  modal.classList.add("open");
-  modal.setAttribute("aria-hidden", "false");
-  const first = modal.querySelector("button, a, input, select, textarea");
-  if (first) first.focus();
+/* ---------- Modal ---------- */
+function openModal(id) {
+  const m = document.getElementById(id);
+  if (m) {
+    m.classList.add("open");
+    m.setAttribute("aria-hidden", "false");
+  }
 }
 
-// Close the shared modal.
-function closeModal() {
-  const modal = document.getElementById("modal");
-  if (!modal) return;
-  modal.classList.remove("open");
-  modal.setAttribute("aria-hidden", "true");
+function closeModal(id) {
+  const m = document.getElementById(id);
+  if (m) {
+    m.classList.remove("open");
+    m.setAttribute("aria-hidden", "true");
+  }
 }
 
-// Print a report of the given element's HTML.
-function printReport(elementId) {
-  const el = document.getElementById(elementId);
-  if (!el) return;
-  const win = window.open("", "_blank", "width=900,height=700");
-  if (!win) return;
-  win.document.write(`<html><head><title>Madi Mart Report</title>
-    <link rel="stylesheet" href="../../css/stylex.css"></head><body>${el.innerHTML}</body></html>`);
-  win.document.close();
-  win.focus();
-  win.print();
+/* ---------- Print ---------- */
+function printReport() {
+  window.print();
+}
+
+/* ===========================================================
+   Sidebar auth item (Login / Logout)
+   Renders a single nav entry into #sidebar-auth on every page
+   that has the buyer sidebar. Logged in -> Logout button,
+   logged out -> real <a href="login.html"> link.
+   =========================================================== */
+
+const SIDEBAR_LOGIN_ICON = `
+  <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"
+       stroke="currentColor" stroke-width="2" stroke-linecap="round"
+       stroke-linejoin="round" aria-hidden="true">
+    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+    <polyline points="10 17 15 12 10 7"/>
+    <line x1="15" y1="12" x2="3" y2="12"/>
+  </svg>`;
+
+const SIDEBAR_LOGOUT_ICON = `
+  <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"
+       stroke="currentColor" stroke-width="2" stroke-linecap="round"
+       stroke-linejoin="round" aria-hidden="true">
+    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+    <polyline points="16 17 21 12 16 7"/>
+    <line x1="21" y1="12" x2="9" y2="12"/>
+  </svg>`;
+
+function renderSidebarAuth(user) {
+  const slot = document.getElementById("sidebar-auth");
+  if (!slot) return;
+
+  const current = (location.pathname.split("/").pop() || "").toLowerCase();
+  const onLoginPage = current === "login.html";
+
+  if (user) {
+    slot.innerHTML = `
+      <button type="button" class="nav-link nav-link-button" id="sidebar-logout"
+              aria-label="Logout from your account">
+        ${SIDEBAR_LOGOUT_ICON}
+        <span>Logout</span>
+      </button>`;
+    const btn = document.getElementById("sidebar-logout");
+    btn.addEventListener("click", sidebarLogout);
+  } else {
+    slot.innerHTML = `
+      <a href="login.html" class="nav-link${onLoginPage ? " active" : ""}"
+         ${onLoginPage ? 'aria-current="page"' : ""}>
+        ${SIDEBAR_LOGIN_ICON}
+        <span>Login</span>
+      </a>`;
+  }
+}
+
+async function sidebarLogout() {
+  const btn = document.getElementById("sidebar-logout");
+  if (btn) {
+    btn.disabled = true;
+    btn.classList.add("loading");
+  }
+  try {
+    await api("api/auth/logout.php", { method: "POST" });
+  } catch (err) {
+    showAlert("Logout failed. Please try again.", "error");
+    if (btn) {
+      btn.disabled = false;
+      btn.classList.remove("loading");
+    }
+    return;
+  }
+  window.location.href = "login.html";
+}
+
+async function initSidebarAuth() {
+  const slot = document.getElementById("sidebar-auth");
+  if (!slot) return;
+  try {
+    const data = await api("api/auth/me.php");
+    renderSidebarAuth(data && data.user ? data.user : null);
+  } catch (_) {
+    // Not logged in or API unreachable: show the Login link.
+    renderSidebarAuth(null);
+  }
 }
 
 document.addEventListener("DOMContentLoaded", () => {
   applyBrand();
-  const modal = document.getElementById("modal");
-  if (modal) {
-    modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
-  }
+  initSidebarAuth();
 });
