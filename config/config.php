@@ -1,22 +1,23 @@
 <?php
-// ----------------------------------------------------------------------------
-// config/config.php
-// Central configuration. Edit values here instead of inside page files.
-// ----------------------------------------------------------------------------
+/* ==========================================================================
+   Madi Mart - application configuration
+   Credentials should be provided through environment variables in production.
+   ========================================================================== */
 
-// Database connection (MySQL / MariaDB).
-define('DB_HOST', 'localhost');
-define('DB_NAME', 'aibc_app');
-define('DB_USER', 'root');
-define('DB_PASS', '');
+declare(strict_types=1);
+
+define('SITE_NAME', 'Madi Mart');
+define('SITE_TAGLINE', 'Shop smarter with Madi Mart');
+define('SITE_URL', getenv('SITE_URL') ?: 'http://localhost:8000');
+define('SITE_LOGO', 'favicon.svg');
+define('SUPPORT_EMAIL', getenv('SUPPORT_EMAIL') ?: 'support@madimart.local');
+
+define('DB_HOST', getenv('DB_HOST') ?: '127.0.0.1');
+define('DB_PORT', getenv('DB_PORT') ?: '3306');
+define('DB_NAME', getenv('DB_NAME') ?: 'madi_mart');
+define('DB_USER', getenv('DB_USER') ?: 'root');
+define('DB_PASS', getenv('DB_PASS') ?: '');
 define('DB_CHARSET', 'utf8mb4');
 
-// Site identity.
-define('SITE_NAME', 'AIBC');
-
-// Single source of truth for the public contact email.
-// Used by the contact form API and any mail / notification logic.
-define('SITE_CONTACT_EMAIL', 'aibc1.madihamajeed@gmail.com');
-
-// Session / security.
-define('SESSION_NAME', 'aibc_session');
+define('MAIL_FROM_NAME', SITE_NAME);
+define('MAIL_FROM_EMAIL', SUPPORT_EMAIL);
