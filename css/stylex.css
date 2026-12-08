@@ -129,6 +129,21 @@ nav a.active,
   color: var(--pink-700);
 }
 
+/* Side login entry in the buyer navigation */
+.nav-links a.side-login,
+.main-nav a.side-login,
+nav a.side-login {
+  border: 1px dashed var(--pink-300);
+  color: var(--pink-700);
+  font-weight: 600;
+}
+.nav-links a.side-login:hover,
+.main-nav a.side-login:hover,
+nav a.side-login:hover {
+  background: var(--pink-100);
+  border-style: solid;
+}
+
 /* Brand lockup (injected by js/common.js) */
 .brand {
   display: inline-flex;
