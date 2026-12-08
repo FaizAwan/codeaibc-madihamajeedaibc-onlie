@@ -1,7 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Madi Mart logo">
-  <rect width="48" height="48" rx="12" fill="#3b2fa0"/>
-  <rect x="7" y="14" width="34" height="27" rx="7" fill="#ffffff"/>
-  <path d="M17 19 V13 a7 7 0 0 1 14 0 V19" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
-  <path d="M14.5 35 V25 l9.5 7.5 9.5-7.5 V35" fill="none" stroke="#3b2fa0" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="38" cy="10" r="4.5" fill="#f5a524"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fb7299"/>
+      <stop offset="1" stop-color="#be124a"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="36" height="36" rx="11" fill="url(#g)"/>
+  <path d="M13 15h14l1.5 15H11.5z" fill="#ffffff" opacity="0.95"/>
+  <path d="M16 15c0-4 8-4 8 0" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+  <path d="M16 27V19l4 4 4-4v8" fill="none" stroke="#e11d5f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="31" cy="9" r="3" fill="#fb923c"/>
 </svg>
