@@ -3,80 +3,50 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Services | Madi Mart</title>
-  <meta name="description" content="Madi Mart services: onboarding, setup and support tiers for your online marketplace in Pakistan.">
-  <meta name="robots" content="index, follow">
-  <link rel="canonical" href="https://example.com/services.html">
-  <meta property="og:title" content="Services | Madi Mart">
-  <meta property="og:description" content="Onboarding, setup and support for your marketplace.">
-  <meta property="og:url" content="https://example.com/services.html">
-  <meta name="twitter:card" content="summary">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c2185b'/%3E%3Ctext x='32' y='44' font-size='34' font-family='Arial' font-weight='700' text-anchor='middle' fill='%23ffffff'%3EM%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="css/stylex.css">
-  <script src="js/common.js" defer></script>
+  <title>Services - MarketPlace</title>
+  <link rel="stylesheet" href="styles/stylex.css">
 </head>
 <body>
-  <header class="site-header">
-    <div class="nav-wrap">
-      <a href="index.html" class="brand">Madi<span class="dot">Mart</span></a>
-      <nav class="nav-links" aria-label="Main navigation">
-        <a href="index.html">Home</a>
-        <a href="about.html">About</a>
-        <a href="features.html">Features</a>
-        <a href="services.html" class="active" aria-current="page">Services</a>
-        <a href="contact.html">Contact Us</a>
-      </nav>
-      <div class="nav-actions">
-        <a href="login.html" class="btn btn-secondary btn-sm">Login</a>
-        <a href="signup.html" class="btn btn-sm">Sign up</a>
+<header class="sx-navbar">
+  <div class="sx-container">
+    <a class="sx-logo" href="index.html">MarketPlace</a>
+    <button class="sx-burger" data-burger aria-label="Open menu">&#9776;</button>
+    <nav class="sx-navlinks">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="features.html">Features</a>
+      <a href="services.html">Services</a>
+      <a href="contact.html">Contact Us</a>
+      <a class="sx-btn sx-btn-outline sx-btn-sm" href="login.html">Login</a>
+      <a class="sx-btn sx-btn-sm" href="signup.html">Sign up</a>
+    </nav>
+  </div>
+</header>
+
+<section class="sx-section">
+  <div class="sx-container">
+    <h1>Services</h1>
+    <p class="sx-text-muted">Plans for businesses. Pay PKR 6,000 per month to run your marketplace shop.</p>
+    <div class="sx-grid sx-grid-2 sx-mt-2">
+      <div class="sx-card">
+        <h3>For buyers</h3>
+        <p>Free to shop. Search, cart, secure checkout and order tracking.</p>
+      </div>
+      <div class="sx-card">
+        <h3>For sellers and businesses</h3>
+        <p>PKR 6,000 / month: your shop, products, orders, payouts and reports.</p>
+        <a class="sx-btn" href="signup.html">Sign up</a>
       </div>
     </div>
-  </header>
+  </div>
+</section>
 
-  <main>
-    <section class="hero">
-      <div class="hero-inner">
-        <div>
-          <span class="eyebrow">Services</span>
-          <h1>Support for every stage of your marketplace</h1>
-          <p class="lead">Choose the level of help that fits your business. Every plan includes the full Madi Mart platform.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="grid cols-3">
-        <article class="card">
-          <h3>Onboarding</h3>
-          <p>Account setup, tenant configuration and a guided first-product walkthrough.</p>
-        </article>
-        <article class="card">
-          <h3>Setup</h3>
-          <p>Categories, seller shops and payment methods configured for your business.</p>
-        </article>
-        <article class="card">
-          <h3>Support</h3>
-          <p>Email support on business days, with help for orders, payouts and renewals.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="cta-band">
-      <h2>Ready when you are</h2>
-      <a href="signup.html" class="btn">Sign up with Madi Mart</a>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="footer-inner">
-      <div><strong>Madi Mart</strong><br>Online marketplace software for Pakistan.</div>
-      <nav aria-label="Footer navigation">
-        <a href="index.html">Home</a> &middot;
-        <a href="about.html">About</a> &middot;
-        <a href="features.html">Features</a> &middot;
-        <a href="contact.html">Contact</a>
-      </nav>
-    </div>
-  </footer>
+<footer class="sx-footer">
+  <div class="sx-container sx-flex sx-between">
+    <span>&copy; 2025 MarketPlace. All rights reserved.</span>
+    <span><a href="contact.html">Contact</a></span>
+  </div>
+</footer>
+<script src="js/main.js"></script>
 </body>
 </html>

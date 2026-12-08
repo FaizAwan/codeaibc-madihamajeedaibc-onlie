@@ -1,8 +1,8 @@
--- Multi-tenant marketplace schema (MySQL 8 / MariaDB, InnoDB, utf8mb4)
+-- Online Marketplace SaaS schema (MySQL 8 / MariaDB, InnoDB, utf8mb4)
 -- Re-runnable: child tables are dropped before parents.
-SET FOREIGN_KEY_CHECKS = 0;
 
-DROP TABLE IF EXISTS order_tracking;
+SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS contact_messages;
 DROP TABLE IF EXISTS returns;
 DROP TABLE IF EXISTS reviews;
 DROP TABLE IF EXISTS payments;
@@ -10,233 +10,212 @@ DROP TABLE IF EXISTS order_items;
 DROP TABLE IF EXISTS orders;
 DROP TABLE IF EXISTS cart_items;
 DROP TABLE IF EXISTS products;
-DROP TABLE IF EXISTS seller_payouts;
-DROP TABLE IF EXISTS sellers;
-DROP TABLE IF EXISTS buyers;
-DROP TABLE IF EXISTS users;
-DROP TABLE IF EXISTS platform_payments;
 DROP TABLE IF EXISTS subscriptions;
 DROP TABLE IF EXISTS plans;
-DROP TABLE IF EXISTS contact_messages;
+DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS sellers;
 DROP TABLE IF EXISTS tenants;
-
 SET FOREIGN_KEY_CHECKS = 1;
 
+-- Each business that signs up for the SaaS (one marketplace owner)
 CREATE TABLE tenants (
-  id INT AUTO_INCREMENT PRIMARY KEY,
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   business_name VARCHAR(150) NOT NULL,
   owner_email VARCHAR(190) NOT NULL,
+  phone VARCHAR(30) NOT NULL DEFAULT '',
   status ENUM('active','suspended') NOT NULL DEFAULT 'active',
-  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE plans (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  name VARCHAR(80) NOT NULL,
-  price_pkr DECIMAL(10,2) NOT NULL DEFAULT 6000.00,
-  billing_interval VARCHAR(20) NOT NULL DEFAULT 'month'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
-CREATE TABLE subscriptions (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  tenant_id INT NOT NULL,
-  plan_id INT NOT NULL,
-  status ENUM('pending','active','expired','unpaid') NOT NULL DEFAULT 'pending',
-  start_date DATE NULL,
-  end_date DATE NULL,
-  CONSTRAINT fk_sub_tenant FOREIGN KEY (tenant_id) REFERENCES tenants(id),
-  CONSTRAINT fk_sub_plan FOREIGN KEY (plan_id) REFERENCES plans(id),
-  INDEX idx_sub_tenant (tenant_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
-CREATE TABLE platform_payments (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  tenant_id INT NOT NULL,
-  amount_pkr DECIMAL(10,2) NOT NULL,
-  method ENUM('jazzcash','easypaisa','card','bank_transfer') NOT NULL,
-  reference VARCHAR(100) NOT NULL,
-  status ENUM('pending_approval','approved','rejected') NOT NULL DEFAULT 'pending_approval',
-  approved_by INT NULL,
-  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-  CONSTRAINT fk_pp_tenant FOREIGN KEY (tenant_id) REFERENCES tenants(id),
-  INDEX idx_pp_tenant (tenant_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
-CREATE TABLE contact_messages (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  name VARCHAR(120) NOT NULL,
-  email VARCHAR(190) NOT NULL,
-  phone VARCHAR(40) NULL,
-  subject VARCHAR(190) NOT NULL,
-  message TEXT NOT NULL,
-  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
+-- Accounts. super_admin has tenant_id NULL. Other roles belong to one tenant.
 CREATE TABLE users (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  tenant_id INT NULL,
-  role ENUM('superadmin','admin','seller','buyer','delivery') NOT NULL,
-  name VARCHAR(120) NOT NULL,
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id INT UNSIGNED NULL,
+  full_name VARCHAR(120) NOT NULL,
   email VARCHAR(190) NOT NULL UNIQUE,
   password_hash VARCHAR(255) NOT NULL,
-  phone VARCHAR(40) NULL,
-  status ENUM('active','disabled') NOT NULL DEFAULT 'active',
-  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-  CONSTRAINT fk_users_tenant FOREIGN KEY (tenant_id) REFERENCES tenants(id),
-  INDEX idx_users_tenant (tenant_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+  role ENUM('super_admin','manager','seller','buyer','delivery') NOT NULL DEFAULT 'buyer',
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_users_tenant (tenant_id),
+  CONSTRAINT fk_users_tenant FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE buyers (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  tenant_id INT NOT NULL,
-  user_id INT NOT NULL,
-  address VARCHAR(255) NULL,
-  phone VARCHAR(40) NULL,
-  CONSTRAINT fk_buyers_tenant FOREIGN KEY (tenant_id) REFERENCES tenants(id),
-  CONSTRAINT fk_buyers_user FOREIGN KEY (user_id) REFERENCES users(id),
-  INDEX idx_buyers_tenant (tenant_id),
-  INDEX idx_buyers_user (user_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+-- SaaS price plans (the platform fee)
+CREATE TABLE plans (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(80) NOT NULL,
+  price_pkr DECIMAL(10,2) NOT NULL,
+  duration_days INT UNSIGNED NOT NULL DEFAULT 30,
+  is_active TINYINT(1) NOT NULL DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE subscriptions (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id INT UNSIGNED NOT NULL,
+  plan_id INT UNSIGNED NOT NULL,
+  status ENUM('pending','active','expired') NOT NULL DEFAULT 'pending',
+  starts_at DATETIME NULL,
+  ends_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_sub_tenant (tenant_id),
+  INDEX idx_sub_plan (plan_id),
+  CONSTRAINT fk_sub_tenant FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE,
+  CONSTRAINT fk_sub_plan FOREIGN KEY (plan_id) REFERENCES plans(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Payments for the SaaS subscription (tenant pays the platform)
+CREATE TABLE payments (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id INT UNSIGNED NOT NULL,
+  subscription_id INT UNSIGNED NULL,
+  amount_pkr DECIMAL(10,2) NOT NULL,
+  method ENUM('jazzcash','easypaisa','card','bank_transfer') NOT NULL,
+  reference VARCHAR(120) NOT NULL,
+  status ENUM('pending','approved','rejected') NOT NULL DEFAULT 'pending',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_pay_tenant (tenant_id),
+  INDEX idx_pay_sub (subscription_id),
+  CONSTRAINT fk_pay_tenant FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE,
+  CONSTRAINT fk_pay_sub FOREIGN KEY (subscription_id) REFERENCES subscriptions(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Seller shops inside the marketplace
 CREATE TABLE sellers (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  tenant_id INT NOT NULL,
-  user_id INT NOT NULL,
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id INT UNSIGNED NOT NULL,
+  user_id INT UNSIGNED NULL,
   shop_name VARCHAR(150) NOT NULL,
-  description TEXT NULL,
-  logo VARCHAR(255) NULL,
-  status ENUM('active','suspended') NOT NULL DEFAULT 'active',
-  CONSTRAINT fk_sellers_tenant FOREIGN KEY (tenant_id) REFERENCES tenants(id),
-  CONSTRAINT fk_sellers_user FOREIGN KEY (user_id) REFERENCES users(id),
+  phone VARCHAR(30) NOT NULL DEFAULT '',
+  address VARCHAR(255) NOT NULL DEFAULT '',
+  balance_pkr DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_sellers_tenant (tenant_id),
-  INDEX idx_sellers_user (user_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+  CONSTRAINT fk_sellers_tenant FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE,
+  CONSTRAINT fk_sellers_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE products (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  tenant_id INT NOT NULL,
-  seller_id INT NOT NULL,
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id INT UNSIGNED NOT NULL,
+  seller_id INT UNSIGNED NOT NULL,
+  sku VARCHAR(60) NOT NULL,
   name VARCHAR(190) NOT NULL,
-  category VARCHAR(100) NOT NULL,
+  category VARCHAR(80) NOT NULL DEFAULT 'General',
   description TEXT NULL,
   price_pkr DECIMAL(10,2) NOT NULL,
-  stock INT NOT NULL DEFAULT 0,
-  image VARCHAR(255) NULL,
-  status ENUM('active','hidden') NOT NULL DEFAULT 'active',
-  CONSTRAINT fk_products_tenant FOREIGN KEY (tenant_id) REFERENCES tenants(id),
-  CONSTRAINT fk_products_seller FOREIGN KEY (seller_id) REFERENCES sellers(id),
-  INDEX idx_products_tenant (tenant_id),
-  INDEX idx_products_seller (seller_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+  stock_qty INT NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_product_sku (tenant_id, sku),
+  INDEX idx_products_seller (seller_id),
+  CONSTRAINT fk_products_tenant FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE,
+  CONSTRAINT fk_products_seller FOREIGN KEY (seller_id) REFERENCES sellers(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Buyers are users with role buyer; this table stores shipping details.
+CREATE TABLE buyers (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id INT UNSIGNED NOT NULL,
+  user_id INT UNSIGNED NOT NULL UNIQUE,
+  phone VARCHAR(30) NOT NULL DEFAULT '',
+  address VARCHAR(255) NOT NULL DEFAULT '',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_buyers_tenant (tenant_id),
+  CONSTRAINT fk_buyers_tenant FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE,
+  CONSTRAINT fk_buyers_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE cart_items (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  tenant_id INT NOT NULL,
-  buyer_id INT NOT NULL,
-  product_id INT NOT NULL,
-  quantity INT NOT NULL DEFAULT 1,
-  CONSTRAINT fk_cart_tenant FOREIGN KEY (tenant_id) REFERENCES tenants(id),
-  CONSTRAINT fk_cart_buyer FOREIGN KEY (buyer_id) REFERENCES buyers(id),
-  CONSTRAINT fk_cart_product FOREIGN KEY (product_id) REFERENCES products(id),
-  INDEX idx_cart_tenant (tenant_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id INT UNSIGNED NOT NULL,
+  buyer_id INT UNSIGNED NOT NULL,
+  product_id INT UNSIGNED NOT NULL,
+  quantity INT UNSIGNED NOT NULL DEFAULT 1,
+  UNIQUE KEY uq_cart (buyer_id, product_id),
+  INDEX idx_cart_tenant (tenant_id),
+  CONSTRAINT fk_cart_tenant FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE,
+  CONSTRAINT fk_cart_buyer FOREIGN KEY (buyer_id) REFERENCES buyers(id) ON DELETE CASCADE,
+  CONSTRAINT fk_cart_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE orders (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  tenant_id INT NOT NULL,
-  buyer_id INT NOT NULL,
-  total_pkr DECIMAL(12,2) NOT NULL DEFAULT 0,
-  status ENUM('placed','packed','dispatched','out_for_delivery','delivered','cancelled') NOT NULL DEFAULT 'placed',
-  delivery_staff_id INT NULL,
-  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-  CONSTRAINT fk_orders_tenant FOREIGN KEY (tenant_id) REFERENCES tenants(id),
-  CONSTRAINT fk_orders_buyer FOREIGN KEY (buyer_id) REFERENCES buyers(id),
-  CONSTRAINT fk_orders_delivery FOREIGN KEY (delivery_staff_id) REFERENCES users(id),
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id INT UNSIGNED NOT NULL,
+  buyer_id INT UNSIGNED NOT NULL,
+  delivery_user_id INT UNSIGNED NULL,
+  total_pkr DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+  status ENUM('placed','packed','shipped','delivered','cancelled','returned') NOT NULL DEFAULT 'placed',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_orders_tenant (tenant_id),
-  INDEX idx_orders_buyer (buyer_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+  INDEX idx_orders_buyer (buyer_id),
+  CONSTRAINT fk_orders_tenant FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE,
+  CONSTRAINT fk_orders_buyer FOREIGN KEY (buyer_id) REFERENCES buyers(id) ON DELETE CASCADE,
+  CONSTRAINT fk_orders_delivery FOREIGN KEY (delivery_user_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE order_items (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  tenant_id INT NOT NULL,
-  order_id INT NOT NULL,
-  product_id INT NOT NULL,
-  seller_id INT NOT NULL,
-  quantity INT NOT NULL,
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id INT UNSIGNED NOT NULL,
+  order_id INT UNSIGNED NOT NULL,
+  product_id INT UNSIGNED NOT NULL,
+  seller_id INT UNSIGNED NOT NULL,
+  quantity INT UNSIGNED NOT NULL,
   unit_price_pkr DECIMAL(10,2) NOT NULL,
-  line_total_pkr DECIMAL(12,2) NOT NULL,
-  CONSTRAINT fk_oi_tenant FOREIGN KEY (tenant_id) REFERENCES tenants(id),
-  CONSTRAINT fk_oi_order FOREIGN KEY (order_id) REFERENCES orders(id),
+  INDEX idx_oi_order (order_id),
+  INDEX idx_oi_seller (seller_id),
+  CONSTRAINT fk_oi_tenant FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE,
+  CONSTRAINT fk_oi_order FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
   CONSTRAINT fk_oi_product FOREIGN KEY (product_id) REFERENCES products(id),
-  CONSTRAINT fk_oi_seller FOREIGN KEY (seller_id) REFERENCES sellers(id),
-  INDEX idx_oi_tenant (tenant_id),
-  INDEX idx_oi_order (order_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+  CONSTRAINT fk_oi_seller FOREIGN KEY (seller_id) REFERENCES sellers(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE payments (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  tenant_id INT NOT NULL,
-  order_id INT NOT NULL,
-  method ENUM('cash_on_delivery','jazzcash','easypaisa','card') NOT NULL,
+-- Marketplace payments from buyers for orders
+CREATE TABLE payments_orders (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id INT UNSIGNED NOT NULL,
+  order_id INT UNSIGNED NOT NULL,
   amount_pkr DECIMAL(12,2) NOT NULL,
+  method ENUM('cod','jazzcash','easypaisa','card') NOT NULL DEFAULT 'cod',
   status ENUM('pending','paid','refunded') NOT NULL DEFAULT 'pending',
-  reference VARCHAR(100) NULL,
-  CONSTRAINT fk_pay_tenant FOREIGN KEY (tenant_id) REFERENCES tenants(id),
-  CONSTRAINT fk_pay_order FOREIGN KEY (order_id) REFERENCES orders(id),
-  INDEX idx_pay_tenant (tenant_id),
-  INDEX idx_pay_order (order_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
-CREATE TABLE seller_payouts (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  tenant_id INT NOT NULL,
-  seller_id INT NOT NULL,
-  amount_pkr DECIMAL(12,2) NOT NULL,
-  status ENUM('requested','paid','rejected') NOT NULL DEFAULT 'requested',
-  requested_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-  paid_at DATETIME NULL,
-  CONSTRAINT fk_po_tenant FOREIGN KEY (tenant_id) REFERENCES tenants(id),
-  CONSTRAINT fk_po_seller FOREIGN KEY (seller_id) REFERENCES sellers(id),
-  INDEX idx_po_tenant (tenant_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_po_order (order_id),
+  CONSTRAINT fk_po_tenant FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE,
+  CONSTRAINT fk_po_order FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE reviews (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  tenant_id INT NOT NULL,
-  product_id INT NOT NULL,
-  buyer_id INT NOT NULL,
-  rating TINYINT NOT NULL,
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id INT UNSIGNED NOT NULL,
+  product_id INT UNSIGNED NOT NULL,
+  buyer_id INT UNSIGNED NOT NULL,
+  rating TINYINT UNSIGNED NOT NULL,
   comment TEXT NULL,
-  status ENUM('visible','hidden') NOT NULL DEFAULT 'visible',
-  CONSTRAINT fk_rev_tenant FOREIGN KEY (tenant_id) REFERENCES tenants(id),
-  CONSTRAINT fk_rev_product FOREIGN KEY (product_id) REFERENCES products(id),
-  CONSTRAINT fk_rev_buyer FOREIGN KEY (buyer_id) REFERENCES buyers(id),
-  INDEX idx_rev_tenant (tenant_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_reviews_product (product_id),
+  CONSTRAINT fk_reviews_tenant FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE,
+  CONSTRAINT fk_reviews_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE,
+  CONSTRAINT fk_reviews_buyer FOREIGN KEY (buyer_id) REFERENCES buyers(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE returns (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  tenant_id INT NOT NULL,
-  order_id INT NOT NULL,
-  buyer_id INT NOT NULL,
-  reason VARCHAR(500) NOT NULL,
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tenant_id INT UNSIGNED NOT NULL,
+  order_id INT UNSIGNED NOT NULL,
+  buyer_id INT UNSIGNED NOT NULL,
+  reason VARCHAR(255) NOT NULL,
   status ENUM('requested','approved','rejected','refunded') NOT NULL DEFAULT 'requested',
-  refund_pkr DECIMAL(12,2) NOT NULL DEFAULT 0,
-  CONSTRAINT fk_ret_tenant FOREIGN KEY (tenant_id) REFERENCES tenants(id),
-  CONSTRAINT fk_ret_order FOREIGN KEY (order_id) REFERENCES orders(id),
-  CONSTRAINT fk_ret_buyer FOREIGN KEY (buyer_id) REFERENCES buyers(id),
-  INDEX idx_ret_tenant (tenant_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_returns_order (order_id),
+  CONSTRAINT fk_returns_tenant FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE,
+  CONSTRAINT fk_returns_order FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
+  CONSTRAINT fk_returns_buyer FOREIGN KEY (buyer_id) REFERENCES buyers(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE order_tracking (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  tenant_id INT NOT NULL,
-  order_id INT NOT NULL,
-  status VARCHAR(30) NOT NULL,
-  note VARCHAR(255) NULL,
-  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-  CONSTRAINT fk_tr_tenant FOREIGN KEY (tenant_id) REFERENCES tenants(id),
-  CONSTRAINT fk_tr_order FOREIGN KEY (order_id) REFERENCES orders(id),
-  INDEX idx_tr_tenant (tenant_id),
-  INDEX idx_tr_order (order_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+-- Public contact form messages (not tenant-scoped: sent to the platform)
+CREATE TABLE contact_messages (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  email VARCHAR(190) NOT NULL,
+  message TEXT NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

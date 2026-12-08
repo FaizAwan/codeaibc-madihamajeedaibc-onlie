@@ -3,44 +3,44 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>About | Madi Mart</title>
-  <meta name="description" content="Learn how Madi Mart brings everyday essentials to your door with a friendly, pink-powered shopping experience.">
-  <link rel="canonical" href="https://example.com/about.html">
-  <meta property="og:site_name" content="Madi Mart">
-  <meta property="og:title" content="About | Madi Mart">
-  <meta name="theme-color" content="#db2777">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="stylesheet" href="css/stylex.css">
+  <title>About - MarketPlace</title>
+  <link rel="stylesheet" href="styles/stylex.css">
 </head>
 <body>
-  <header class="site-header">
-    <a href="index.html" class="brand" aria-label="Madi Mart home"></a>
-    <nav aria-label="Primary">
-      <ul class="site-nav">
-        <li><a href="index.html">Home</a></li>
-        <li><a href="features.html">Features</a></li>
-        <li><a href="services.html">Services</a></li>
-        <li><a href="contact.html">Contact</a></li>
-        <li><a href="login.html" class="btn btn-sm">Login</a></li>
-      </ul>
+<header class="sx-navbar">
+  <div class="sx-container">
+    <a class="sx-logo" href="index.html">MarketPlace</a>
+    <button class="sx-burger" data-burger aria-label="Open menu">&#9776;</button>
+    <nav class="sx-navlinks">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="features.html">Features</a>
+      <a href="services.html">Services</a>
+      <a href="contact.html">Contact Us</a>
+      <a class="sx-btn sx-btn-outline sx-btn-sm" href="login.html">Login</a>
+      <a class="sx-btn sx-btn-sm" href="signup.html">Sign up</a>
     </nav>
-  </header>
+  </div>
+</header>
 
-  <main class="page-section">
-    <h1>About <span class="brand-accent">Madi Mart</span></h1>
-    <p>Madi Mart was built to make everyday shopping simple, friendly and a little more colourful. We focus on fast orders, honest prices and easy returns.</p>
-    <h2>Our promise</h2>
-    <ul>
-      <li>Quality products you can trust</li>
-      <li>Clear pricing in PKR, no surprises</li>
-      <li>Support that answers quickly</li>
-    </ul>
-  </main>
+<section class="sx-section">
+  <div class="sx-container" style="max-width:800px">
+    <h1>About MarketPlace</h1>
+    <p>MarketPlace is a multi-seller online shop. Many independent sellers open their own shop on one platform, and buyers can search across all of them in one place.</p>
+    <p>Our goal is to make online selling simple for small businesses in Pakistan. Each business that signs up gets its own private workspace, and its data is never shared with other businesses.</p>
+    <div class="sx-card">
+      <h3>Our values</h3>
+      <p>Clear prices, safe payments, honest reviews and fast returns.</p>
+    </div>
+  </div>
+</section>
 
-  <footer class="site-footer">
-    <p>&copy; <span id="year"></span> <span data-site-name>Madi Mart</span>. All rights reserved.</p>
-  </footer>
-
-  <script src="js/common.js"></script>
+<footer class="sx-footer">
+  <div class="sx-container sx-flex sx-between">
+    <span>&copy; 2025 MarketPlace. All rights reserved.</span>
+    <span><a href="contact.html">Contact</a></span>
+  </div>
+</footer>
+<script src="js/main.js"></script>
 </body>
 </html>

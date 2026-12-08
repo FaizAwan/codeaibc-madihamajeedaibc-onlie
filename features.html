@@ -3,77 +3,47 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Features | Madi Mart</title>
-  <meta name="description" content="Madi Mart features: seller shops, product search, cart, payments, order tracking, reviews, returns, seller payouts and printable reports.">
-  <meta name="robots" content="index, follow">
-  <link rel="canonical" href="https://example.com/features.html">
-  <meta property="og:title" content="Features | Madi Mart">
-  <meta property="og:description" content="Everything a marketplace needs, in one platform.">
-  <meta property="og:url" content="https://example.com/features.html">
-  <meta name="twitter:card" content="summary">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c2185b'/%3E%3Ctext x='32' y='44' font-size='34' font-family='Arial' font-weight='700' text-anchor='middle' fill='%23ffffff'%3EM%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="css/stylex.css">
-  <script src="js/common.js" defer></script>
+  <title>Features - MarketPlace</title>
+  <link rel="stylesheet" href="styles/stylex.css">
 </head>
 <body>
-  <header class="site-header">
-    <div class="nav-wrap">
-      <a href="index.html" class="brand">Madi<span class="dot">Mart</span></a>
-      <nav class="nav-links" aria-label="Main navigation">
-        <a href="index.html">Home</a>
-        <a href="about.html">About</a>
-        <a href="features.html" class="active" aria-current="page">Features</a>
-        <a href="services.html">Services</a>
-        <a href="contact.html">Contact Us</a>
-      </nav>
-      <div class="nav-actions">
-        <a href="login.html" class="btn btn-secondary btn-sm">Login</a>
-        <a href="signup.html" class="btn btn-sm">Sign up</a>
-      </div>
+<header class="sx-navbar">
+  <div class="sx-container">
+    <a class="sx-logo" href="index.html">MarketPlace</a>
+    <button class="sx-burger" data-burger aria-label="Open menu">&#9776;</button>
+    <nav class="sx-navlinks">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="features.html">Features</a>
+      <a href="services.html">Services</a>
+      <a href="contact.html">Contact Us</a>
+      <a class="sx-btn sx-btn-outline sx-btn-sm" href="login.html">Login</a>
+      <a class="sx-btn sx-btn-sm" href="signup.html">Sign up</a>
+    </nav>
+  </div>
+</header>
+
+<section class="sx-section">
+  <div class="sx-container">
+    <h1>Features</h1>
+    <p class="sx-text-muted">Everything in one platform.</p>
+    <div class="sx-grid sx-grid-3 sx-mt-2">
+      <div class="sx-card"><h3>Seller shops</h3><p>Shop name, products, stock levels and sales dashboard.</p></div>
+      <div class="sx-card"><h3>Search and cart</h3><p>Find products fast and check out with a shopping cart.</p></div>
+      <div class="sx-card"><h3>Payments</h3><p>JazzCash, EasyPaisa, card or cash on delivery. Seller payouts are tracked.</p></div>
+      <div class="sx-card"><h3>Order tracking</h3><p>Placed, packed, shipped and delivered status for every order.</p></div>
+      <div class="sx-card"><h3>Reviews and returns</h3><p>Buyers rate products and request returns.</p></div>
+      <div class="sx-card"><h3>Printable reports</h3><p>Print sales and stock reports for any date range.</p></div>
     </div>
-  </header>
+  </div>
+</section>
 
-  <main>
-    <section class="hero">
-      <div class="hero-inner">
-        <div>
-          <span class="eyebrow">Features</span>
-          <h1>Everything your marketplace needs</h1>
-          <p class="lead">From the first product to the final delivery, Madi Mart covers the full buying and selling journey.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="grid cols-3">
-        <article class="card"><h3>Seller shops</h3><p>Each seller gets a shop profile with a name, logo and description.</p></article>
-        <article class="card"><h3>Product search</h3><p>Buyers filter by category, price in PKR and seller.</p></article>
-        <article class="card"><h3>Cart and checkout</h3><p>Stock is checked on add and again at checkout.</p></article>
-        <article class="card"><h3>Payments</h3><p>JazzCash, EasyPaisa, card and cash on delivery supported.</p></article>
-        <article class="card"><h3>Order tracking</h3><p>Placed, packed, dispatched, out for delivery and delivered.</p></article>
-        <article class="card"><h3>Reviews</h3><p>Buyers review delivered products; admins approve reviews.</p></article>
-        <article class="card"><h3>Returns</h3><p>Buyers request returns and track refund status.</p></article>
-        <article class="card"><h3>Seller payouts</h3><p>Sellers see earnings after commission and request payouts.</p></article>
-        <article class="card"><h3>Dashboards and reports</h3><p>Totals on every dashboard with a printable report.</p></article>
-      </div>
-    </section>
-
-    <section class="cta-band">
-      <h2>See Madi Mart in action</h2>
-      <a href="signup.html" class="btn">Start your plan</a>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="footer-inner">
-      <div><strong>Madi Mart</strong><br>Online marketplace software for Pakistan.</div>
-      <nav aria-label="Footer navigation">
-        <a href="index.html">Home</a> &middot;
-        <a href="about.html">About</a> &middot;
-        <a href="services.html">Services</a> &middot;
-        <a href="contact.html">Contact</a>
-      </nav>
-    </div>
-  </footer>
+<footer class="sx-footer">
+  <div class="sx-container sx-flex sx-between">
+    <span>&copy; 2025 MarketPlace. All rights reserved.</span>
+    <span><a href="contact.html">Contact</a></span>
+  </div>
+</footer>
+<script src="js/main.js"></script>
 </body>
 </html>
