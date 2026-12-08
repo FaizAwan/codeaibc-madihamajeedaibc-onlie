@@ -1,78 +1,99 @@
-// Shared public-site helpers: contact info, footer year and contact form.
+/* ==========================================================
+   CodeAIBC public site scripts
+   Single source of truth for contact details.
+   ========================================================== */
 
-// Single source of truth for contact details shown on the public pages.
+// Central contact data. Change the phone here and every page that uses
+// data-contact="phone" updates automatically.
 const CONTACT_INFO = {
-  email: "aibc1.madihamajeed@gmail.com",
-  phone: "0332-5198805",
-  phoneLink: "+923325198805",
-  address: "",
-  hours: ""
+  email: 'aibc1.madihamajeed@gmail.com',
+  phone: '03325198805',
+  phoneHref: 'tel:+923325198805', // international format for tap-to-call
+  address: 'Karachi, Pakistan'
 };
 
-// Fill every element that shows contact info.
+/* Fill every element that declares a contact field.
+   Example:
+     <a data-contact="phone" href="#"></a>
+     <a data-contact="email" href="#"></a>
+*/
 function fillContactInfo() {
-  document.querySelectorAll("[data-contact]").forEach(function (el) {
-    const key = el.getAttribute("data-contact");
-    if (!CONTACT_INFO[key]) return;
-
-    if (el.tagName === "A") {
-      if (key === "email") el.href = "mailto:" + CONTACT_INFO.email;
-      if (key === "phone") el.href = "tel:" + CONTACT_INFO.phoneLink;
+  document.querySelectorAll('[data-contact]').forEach((el) => {
+    const key = el.getAttribute('data-contact');
+    if (key === 'phone') {
+      el.textContent = CONTACT_INFO.phone;
+      if (el.tagName === 'A') el.setAttribute('href', CONTACT_INFO.phoneHref);
+    } else if (key === 'email') {
+      el.textContent = CONTACT_INFO.email;
+      if (el.tagName === 'A') el.setAttribute('href', 'mailto:' + CONTACT_INFO.email);
+    } else if (key === 'address') {
+      el.textContent = CONTACT_INFO.address;
     }
-    el.textContent = CONTACT_INFO[key];
   });
 }
 
-// Basic email format check used by the contact form.
+/* Basic email format check used by the contact form. */
 function isValidEmail(value) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 }
 
-// Show a success or error message under the contact form.
-function setStatus(el, message, type) {
-  el.textContent = message;
-  el.classList.remove("form-status-success", "form-status-error");
-  el.classList.add(type === "success" ? "form-status-success" : "form-status-error");
+/* Show a status message under the contact form. */
+function setStatus(message, type) {
+  const box = document.getElementById('contact-status');
+  if (!box) return;
+  box.textContent = message;
+  box.className = 'form-status form-status-' + type;
 }
 
-// Send the contact form to api/public/contact.php.
+/* Contact form submission. The endpoint and its validation
+   (api/public/contact.php) are unchanged. */
 function setupContactForm() {
-  const form = document.getElementById("contact-form");
-  const status = document.getElementById("contact-status");
-  if (!form || !status) return;
+  const form = document.getElementById('contact-form');
+  if (!form) return;
 
-  form.addEventListener("submit", async function (e) {
-    e.preventDefault();
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
 
     const data = Object.fromEntries(new FormData(form).entries());
-    if (!data.name || !data.message) {
-      setStatus(status, "Please fill in your name and message.", "error");
+
+    if (!data.name || !data.email || !data.message) {
+      setStatus('Please fill in your name, email and message.', 'error');
       return;
     }
-    if (!isValidEmail(data.email || "")) {
-      setStatus(status, "Please enter a valid email address.", "error");
+    if (!isValidEmail(data.email)) {
+      setStatus('Please enter a valid email address.', 'error');
       return;
     }
 
-    const button = form.querySelector("button[type='submit']");
-    if (button) button.classList.add("loading");
+    const button = form.querySelector('button[type="submit"]');
+    if (button) {
+      button.disabled = true;
+      button.classList.add('loading');
+    }
 
     try {
-      await api("api/public/contact.php", { method: "POST", body: data });
+      await api('api/public/contact.php', { method: 'POST', body: data });
+      setStatus('Thanks! Your message has been sent. We will reply soon.', 'success');
       form.reset();
-      setStatus(status, "Thanks! Your message has been sent.", "success");
     } catch (err) {
-      setStatus(status, err.message || "Could not send message. Please try again.", "error");
+      setStatus(err.message || 'Something went wrong. Please try again.', 'error');
     } finally {
-      if (button) button.classList.remove("loading");
+      if (button) {
+        button.disabled = false;
+        button.classList.remove('loading');
+      }
     }
   });
 }
 
-document.addEventListener("DOMContentLoaded", function () {
+/* Footer year */
+function setYear() {
+  const year = document.getElementById('year');
+  if (year) year.textContent = new Date().getFullYear();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
   fillContactInfo();
   setupContactForm();
-
-  const year = document.getElementById("year");
-  if (year) year.textContent = new Date().getFullYear();
+  setYear();
 });
