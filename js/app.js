@@ -1,17 +1,67 @@
-/* Buyer dashboard: totals loaded via AJAX (JSON). */
+// Dashboard logic: stats, logout and the "Add product" form.
 
 async function loadDashboard() {
-  const res = await api('api/dashboard/stats.php');
-  if (!res.ok) { showAlert(res.error, 'error'); return; }
-  document.getElementById('stat-orders').textContent = res.data.orders;
-  document.getElementById('stat-spent').textContent = Number(res.data.spent || 0).toLocaleString('en-PK');
-  document.getElementById('stat-returns').textContent = res.data.open_returns;
+  try {
+    const stats = await api('api/dashboard/stats.php');
+    document.getElementById('stat-orders').textContent = stats.orders ?? 0;
+    document.getElementById('stat-spent').textContent = stats.spent ?? 0;
+    document.getElementById('stat-returns').textContent = stats.returns ?? 0;
+  } catch (err) {
+    showAlert(err.message || 'Could not load dashboard stats.', 'error');
+  }
 }
 
 async function logout() {
-  await api('api/auth/logout.php', { method: 'POST' });
-  location.href = '../../login.html';
+  try {
+    await api('api/auth/logout.php', { method: 'POST' });
+  } finally {
+    window.location.href = '../../login.html';
+  }
 }
 
-document.getElementById('logout-btn').addEventListener('click', logout);
-loadDashboard();
+function setupAddProductForm() {
+  const form = document.getElementById('add-product-form');
+  if (!form) return;
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const payload = {
+      name: form.name.value.trim(),
+      category: form.category.value.trim(),
+      price: form.price.value,
+      stock: form.stock.value,
+    };
+
+    if (!payload.name || !payload.category) {
+      showAlert('Name and category are required.', 'error');
+      return;
+    }
+
+    submitBtn.classList.add('loading');
+    submitBtn.disabled = true;
+
+    try {
+      const res = await api('api/products/create.php', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+        headers: { 'Content-Type': 'application/json' },
+      });
+      showAlert(res.message || 'Product added successfully.', 'success');
+      form.reset();
+    } catch (err) {
+      showAlert(err.message || 'Could not add product.', 'error');
+    } finally {
+      submitBtn.classList.remove('loading');
+      submitBtn.disabled = false;
+    }
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  loadDashboard();
+  setupAddProductForm();
+  const logoutBtn = document.getElementById('logout-btn');
+  if (logoutBtn) logoutBtn.addEventListener('click', logout);
+});

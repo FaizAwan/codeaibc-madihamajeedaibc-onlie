@@ -3,53 +3,67 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Buyer Dashboard | Madi Mart</title>
-  <meta name="robots" content="noindex, nofollow">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c2185b'/%3E%3Ctext x='32' y='44' font-size='34' font-family='Arial' font-weight='700' text-anchor='middle' fill='%23ffffff'%3EM%3C/text%3E%3C/svg%3E">
+  <title>Dashboard | Madi Mart</title>
+  <meta name="description" content="Manage your Madi Mart orders, returns and products from one dashboard.">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../css/stylex.css">
-  <script src="../../js/common.js" defer></script>
-  <script src="../../js/app.js" defer></script>
 </head>
 <body>
   <header class="site-header">
-    <div class="nav-wrap">
-      <a href="../../index.html" class="brand">Madi<span class="dot">Mart</span></a>
-      <nav class="nav-links" aria-label="Buyer navigation">
-        <a href="dashboard.html" class="active" aria-current="page">Dashboard</a>
-        <a href="shop.html">Shop</a>
-        <a href="orders.html">Orders</a>
-        <a href="returns.html">Returns</a>
-      </nav>
-      <div class="nav-actions">
-        <button id="logout-btn" type="button" class="btn btn-secondary btn-sm">Log out</button>
-      </div>
-    </div>
+    <a href="../../index.html" class="brand" aria-label="Madi Mart home"></a>
+    <nav aria-label="Dashboard navigation">
+      <a href="shop.html">Shop</a>
+      <a href="orders.html">Orders</a>
+      <a href="returns.html">Returns</a>
+      <button id="logout-btn" class="btn btn-secondary btn-sm" type="button">Logout</button>
+    </nav>
   </header>
 
-  <main class="section">
-    <h1>Your dashboard</h1>
-    <div class="grid cols-3">
-      <article class="card stat-card">
-        <div class="stat-label">Total orders</div>
-        <div id="stat-orders" class="stat-value">0</div>
-      </article>
-      <article class="card stat-card">
-        <div class="stat-label">Total spent (PKR)</div>
-        <div id="stat-spent" class="stat-value">0</div>
-      </article>
-      <article class="card stat-card">
-        <div class="stat-label">Returns requested</div>
-        <div id="stat-returns" class="stat-value">0</div>
-      </article>
-    </div>
-    <div id="alert" class="alert" role="status" aria-live="polite"></div>
+  <main class="container">
+    <h1>Dashboard</h1>
+
+    <section class="stats-grid" aria-label="Account summary">
+      <div class="card">
+        <p class="stat-label">Orders</p>
+        <p class="stat-value" id="stat-orders">0</p>
+      </div>
+      <div class="card">
+        <p class="stat-label">Total spent (PKR)</p>
+        <p class="stat-value" id="stat-spent">0</p>
+      </div>
+      <div class="card">
+        <p class="stat-label">Returns</p>
+        <p class="stat-value" id="stat-returns">0</p>
+      </div>
+    </section>
+
+    <section class="card add-product-card" aria-labelledby="add-product-title">
+      <h2 id="add-product-title">Add a new product</h2>
+      <form id="add-product-form" class="product-form" novalidate>
+        <div class="form-field">
+          <label for="product-name">Product name</label>
+          <input id="product-name" name="name" type="text" maxlength="150" required>
+        </div>
+        <div class="form-field">
+          <label for="product-category">Category</label>
+          <input id="product-category" name="category" type="text" maxlength="80" required>
+        </div>
+        <div class="form-field">
+          <label for="product-price">Price (PKR)</label>
+          <input id="product-price" name="price" type="number" min="0" step="0.01" required>
+        </div>
+        <div class="form-field">
+          <label for="product-stock">Stock quantity</label>
+          <input id="product-stock" name="stock" type="number" min="0" step="1" required>
+        </div>
+        <button type="submit" class="btn">Add product</button>
+      </form>
+    </section>
   </main>
 
-  <div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="modal-box">
-      <h3 id="modal-title"></h3>
-      <div id="modal-body"></div>
-    </div>
-  </div>
+  <div id="alert" class="alert" role="status" aria-live="polite" hidden></div>
+
+  <script src="../../js/common.js"></script>
+  <script src="../../js/app.js"></script>
 </body>
 </html>
