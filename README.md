@@ -1,39 +1,45 @@
-# Madi Mart
+# CodeAIBC Project: Run Guide
 
-Madi Mart is a multi-tenant online marketplace SaaS for Pakistan. Each business
-gets its own private marketplace with seller shops, products, cart, checkout,
-order tracking, reviews, returns and seller payouts. Pricing: PKR 6,000 per month.
+## Requirements
+- PHP 8.0 or newer (with the `pdo_mysql` extension enabled)
+- MySQL 8 or MariaDB 10.4 or newer
+- A local server: XAMPP, WAMP, MAMP, or the PHP built-in server
 
-## Folder structure
+## 1. Create the database
+1. Open phpMyAdmin (or the MySQL command line).
+2. Create an empty database, for example `codeaibc`.
+3. Import `database/schema.sql` first.
+4. Then import `database/seed.sql` (it adds the sample data and test accounts).
 
-- `index.html`, `about.html`, `features.html`, `services.html`, `contact.html`: public website pages.
-- `login.html`, `signup.html`: account pages.
-- `app/buyer/`: buyer screens (dashboard, shop, orders, returns).
-- `css/stylex.css`: the single stylesheet. All colours are CSS variables, so the theme is changed in one place.
-- `js/common.js`: shared helpers (fetch wrapper, alerts, modal, search, escaping, printing).
-- `js/public.js`, `js/shop.js`, `js/orders.js`, `js/returns.js`, `js/app.js`: page scripts.
-- `api/`: PHP JSON endpoints (run on a PHP server).
-- `config/config.php`: database settings.
-- `database/schema.sql`, `database/seed.sql`: database tables and demo data.
+Both files are safe to re-run because the schema drops and recreates tables.
 
-## Theme
+## 2. Configure credentials
+Open `config/config.php` and set the database host, name, user and password to match your local MySQL. Do not put real passwords in front-end files.
 
-Madi Mart uses a pink palette. To change colours, edit the `:root` block at the top of `css/stylex.css`:
+## 3. Start the server
+Option A (XAMPP/WAMP/MAMP): copy the project folder into `htdocs` (or `www`), then open:
+`http://localhost/<your-folder-name>/`
 
-- `--primary` main pink for buttons and links
-- `--primary-hover`, `--primary-active` darker pinks for states
-- `--primary-soft` light pink tint for backgrounds
-- `--background`, `--surface`, `--text`, `--text-muted`, `--border` neutral tones
+Option B (PHP built-in server): from the project folder run:
+```
+php -S localhost:8000
+```
+Then open `http://localhost:8000/`.
 
-## Running locally
+## 4. Check the setup
+Open `http://localhost:8000/diagnostic.php` (or the matching URL on XAMPP). It reports:
+- PHP version and whether `pdo_mysql` is loaded
+- Whether `config/config.php` loads
+- Whether the database connection works
 
-1. Install XAMPP, WAMP or PHP 8 with MySQL.
-2. Create a database named `madi_mart` and import `database/schema.sql`, then `database/seed.sql`.
-3. Set your database user and password in `config/config.php`.
-4. Put the folder in your web root and open `http://localhost/madi-mart/`.
+Remove `diagnostic.php` before you publish the site.
 
-## Notes
+## 5. Test accounts
+Use the accounts listed at the top of `database/seed.sql`.
 
-- Passwords are hashed with `password_hash`.
-- Every table has a `tenant_id`, and every API query filters by it.
-- Replace `https://example.com/` in the canonical and Open Graph tags with your real domain before publishing.
+## Troubleshooting
+- **"Could not connect to the database"**: check the credentials in `config/config.php`, and make sure MySQL is running.
+- **Blank page or PHP error**: turn on `display_errors` locally, then read the first error line.
+- **`pdo_mysql` missing**: enable `extension=pdo_mysql` in `php.ini` and restart the server.
+- **404 on API calls**: open the site from the project root so the relative `api/` paths resolve.
+- **Logged-in pages redirect to login**: log in first; sessions are required for the buyer pages.
