@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buyer Dashboard</title>
+  <link rel="stylesheet" href="../../css/stylex.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a href="../../index.html" class="brand">Marketplace</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="shop.html">Shop & Cart</a>
+      <a href="orders.html">My Orders</a>
+      <a href="returns.html">Returns</a>
+      <a href="#" onclick="logout();return false;">Logout</a>
+    </aside>
+    <main class="app-main">
+      <div class="page-head"><h2>Welcome</h2></div>
+      <div id="alert" class="alert"></div>
+      <div class="grid" id="stats"></div>
+    </main>
+  </div>
+
+  <script src="../../js/common.js"></script>
+  <script src="../../js/app.js"></script>
+  <script>
+    loadDashboard('buyer', 'stats');
+  </script>
+</body>
+</html>
