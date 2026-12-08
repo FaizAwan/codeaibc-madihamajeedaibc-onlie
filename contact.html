@@ -4,11 +4,25 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Contact | CodeAIBC</title>
-  <meta name="description" content="Get in touch with CodeAIBC. Call, email or send us a message and we will reply soon.">
+  <meta name="description" content="Get in touch with CodeAIBC. Call us on 0332 619 8805 or send a message through the contact form.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/stylex.css">
-  <script src="js/common.js" defer></script>
-  <script src="js/public.js" defer></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "CodeAIBC",
+    "url": "https://codeaibc.com/",
+    "telephone": "+923326198805",
+    "email": "hello@codeaibc.com",
+    "contactPoint": {
+      "@type": "ContactPoint",
+      "telephone": "+923326198805",
+      "contactType": "customer support",
+      "availableLanguage": ["en"]
+    }
+  }
+  </script>
 </head>
 <body>
 
@@ -21,83 +35,69 @@
         <a href="features.html">Features</a>
         <a href="services.html">Services</a>
         <a href="contact.html" aria-current="page">Contact</a>
-        <a href="login.html" class="btn btn-outline">Log in</a>
-        <a href="signup.html" class="btn btn-primary">Sign up</a>
       </nav>
+      <div class="nav-actions">
+        <a href="login.html" class="btn btn-ghost">Log in</a>
+        <a href="signup.html" class="btn btn-primary">Sign up</a>
+      </div>
     </div>
   </header>
 
   <main>
-    <section class="section contact-section">
+    <section class="page-hero">
+      <div class="container">
+        <p class="eyebrow">Contact us</p>
+        <h1>Let's talk about your project</h1>
+        <p class="lead">Call us directly or send a message. We reply within one working day.</p>
+      </div>
+    </section>
+
+    <section class="section">
       <div class="container contact-grid">
 
-        <div class="contact-intro">
-          <p class="eyebrow">Contact us</p>
-          <h1>Let's talk about your project</h1>
-          <p class="lead">
-            Have a question or ready to get started? Call us, send an email,
-            or fill in the form and our team will get back to you.
-          </p>
+        <aside class="contact-card" aria-labelledby="contact-details-title">
+          <h2 id="contact-details-title">Contact details</h2>
 
-          <ul class="contact-details" aria-label="Contact details">
-            <li class="contact-item">
-              <span class="contact-icon" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>
-                </svg>
-              </span>
-              <div class="contact-text">
-                <span class="contact-label">Phone</span>
-                <a class="contact-value contact-phone" data-contact="phone" href="tel:+923325198805">03325198805</a>
-              </div>
-            </li>
+          <div class="contact-item">
+            <span class="contact-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>
+              </svg>
+            </span>
+            <div>
+              <p class="contact-label">Phone</p>
+              <a class="contact-value phone-link" href="tel:+923326198805" data-contact="phone" aria-label="Call us at 0332 619 8805">0332 619 8805</a>
+            </div>
+          </div>
 
-            <li class="contact-item">
-              <span class="contact-icon" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
-                  <polyline points="22,6 12,13 2,6"/>
-                </svg>
-              </span>
-              <div class="contact-text">
-                <span class="contact-label">Email</span>
-                <a class="contact-value" data-contact="email" href="mailto:aibc1.madihamajeed@gmail.com">aibc1.madihamajeed@gmail.com</a>
-              </div>
-            </li>
+          <div class="contact-item">
+            <span class="contact-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                <polyline points="22,6 12,13 2,6"/>
+              </svg>
+            </span>
+            <div>
+              <p class="contact-label">Email</p>
+              <a class="contact-value" href="mailto:hello@codeaibc.com" data-contact="email">hello@codeaibc.com</a>
+            </div>
+          </div>
+        </aside>
 
-            <li class="contact-item">
-              <span class="contact-icon" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
-                  <circle cx="12" cy="10" r="3"/>
-                </svg>
-              </span>
-              <div class="contact-text">
-                <span class="contact-label">Location</span>
-                <span class="contact-value" data-contact="address">Karachi, Pakistan</span>
-              </div>
-            </li>
-          </ul>
-
-          <a class="btn btn-primary btn-call" data-contact="phone" href="tel:+923325198805">
-            Call 03325198805
-          </a>
-        </div>
-
-        <div class="contact-card">
+        <div class="contact-form-wrap">
           <h2>Send us a message</h2>
           <form id="contact-form" class="contact-form" novalidate>
             <div class="form-row">
-              <label for="cf-name">Full name</label>
-              <input id="cf-name" name="name" type="text" autocomplete="name" required>
+              <label for="name">Name</label>
+              <input id="name" name="name" type="text" autocomplete="name" required>
             </div>
             <div class="form-row">
-              <label for="cf-email">Email</label>
-              <input id="cf-email" name="email" type="email" autocomplete="email" required>
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" autocomplete="email" required>
             </div>
             <div class="form-row">
-              <label for="cf-message">Message</label>
-              <textarea id="cf-message" name="message" rows="5" required></textarea>
+              <label for="message">Message</label>
+              <textarea id="message" name="message" rows="5" required></textarea>
             </div>
             <button type="submit" class="btn btn-primary btn-block">Send message</button>
             <p id="contact-status" class="form-status" role="status" aria-live="polite"></p>
@@ -112,22 +112,23 @@
     <div class="container footer-grid">
       <div>
         <p class="brand">CodeAIBC</p>
-        <p>Building modern web solutions.</p>
+        <p>Practical software, built with care.</p>
       </div>
       <div>
-        <p class="footer-title">Contact</p>
-        <p><a data-contact="phone" href="tel:+923325198805">03325198805</a></p>
-        <p><a data-contact="email" href="mailto:aibc1.madihamajeed@gmail.com">aibc1.madihamajeed@gmail.com</a></p>
+        <p class="footer-title">Call us</p>
+        <a class="phone-link" href="tel:+923326198805" data-contact="phone" aria-label="Call us at 0332 619 8805">0332 619 8805</a>
       </div>
       <div>
-        <p class="footer-title">Explore</p>
-        <p><a href="index.html">Home</a></p>
-        <p><a href="about.html">About</a></p>
-        <p><a href="services.html">Services</a></p>
+        <p class="footer-title">Email</p>
+        <a href="mailto:hello@codeaibc.com" data-contact="email">hello@codeaibc.com</a>
       </div>
     </div>
-    <p class="footer-bottom">&copy; <span id="year"></span> CodeAIBC. All rights reserved.</p>
+    <div class="container footer-bottom">
+      <p>&copy; <span id="year"></span> CodeAIBC. All rights reserved.</p>
+    </div>
   </footer>
 
+  <script src="js/common.js"></script>
+  <script src="js/public.js"></script>
 </body>
 </html>
