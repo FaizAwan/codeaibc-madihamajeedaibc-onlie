@@ -1,52 +1,83 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>About Madi Mart | Our Mission</title>
-  <meta name="description" content="Learn about Madi Mart, the multi-tenant online marketplace platform built for Pakistani businesses.">
-  <link rel="canonical" href="about.html">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About | Madi Mart</title>
+  <meta name="description" content="Learn about Madi Mart, the multi-tenant online marketplace platform built for businesses in Pakistan.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://example.com/about.html">
+  <meta property="og:title" content="About | Madi Mart">
+  <meta property="og:description" content="Our mission: give every Pakistani business its own online marketplace.">
+  <meta property="og:url" content="https://example.com/about.html">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c2185b'/%3E%3Ctext x='32' y='44' font-size='34' font-family='Arial' font-weight='700' text-anchor='middle' fill='%23ffffff'%3EM%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/stylex.css">
+  <script src="js/common.js" defer></script>
 </head>
 <body>
   <header class="site-header">
-    <div class="container">
-      <a class="logo" href="index.html">Madi<span>Mart</span></a>
-      <nav class="nav-links" aria-label="Main">
+    <div class="nav-wrap">
+      <a href="index.html" class="brand">Madi<span class="dot">Mart</span></a>
+      <nav class="nav-links" aria-label="Main navigation">
         <a href="index.html">Home</a>
+        <a href="about.html" class="active" aria-current="page">About</a>
         <a href="features.html">Features</a>
         <a href="services.html">Services</a>
-        <a href="contact.html">Contact</a>
+        <a href="contact.html">Contact Us</a>
       </nav>
       <div class="nav-actions">
-        <a class="btn btn-outline" href="login.html">Login</a>
-        <a class="btn" href="signup.html">Sign up</a>
+        <a href="login.html" class="btn btn-secondary btn-sm">Login</a>
+        <a href="signup.html" class="btn btn-sm">Sign up</a>
       </div>
     </div>
   </header>
 
-  <main class="section">
-    <div class="container">
-      <h1>About Madi Mart</h1>
-      <p>Madi Mart was built to help Pakistani businesses sell online without the cost of building a marketplace from scratch.</p>
-      <h2>Our mission</h2>
-      <p>Give every business a complete, secure and easy-to-run online shop in PKR.</p>
-      <h2>Our values</h2>
-      <div class="grid">
-        <article class="card"><h3>Simple</h3><p>Plain screens that anyone can use.</p></article>
-        <article class="card"><h3>Secure</h3><p>Each business sees only its own data.</p></article>
-        <article class="card"><h3>Fair</h3><p>Transparent pricing of PKR 6,000 per month.</p></article>
+  <main>
+    <section class="hero">
+      <div class="hero-inner">
+        <div>
+          <span class="eyebrow">About Madi Mart</span>
+          <h1>We help businesses open their own marketplace</h1>
+          <p class="lead">Madi Mart started with a simple idea: every shop in Pakistan should be able to run a Daraz-style marketplace of its own, without building software from scratch.</p>
+        </div>
       </div>
-    </div>
+    </section>
+
+    <section class="section">
+      <h2>Our mission</h2>
+      <p>We make online selling simple, safe and affordable. Each business gets a private, isolated marketplace with its own sellers, products, orders and payments, so your data is never mixed with anyone else's.</p>
+      <div class="grid cols-3">
+        <article class="card"><h3>Simple</h3><p>Clear screens for buyers, sellers, admins and delivery staff.</p></article>
+        <article class="card"><h3>Safe</h3><p>Hashed passwords, protected forms and private data for every tenant.</p></article>
+        <article class="card"><h3>Affordable</h3><p>One plan at PKR 6,000 per month with no hidden fees.</p></article>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <h2>Our values</h2>
+      <div class="grid cols-2">
+        <article class="card"><h3>Honest pricing</h3><p>What you see is what you pay. Renew online or by bank transfer.</p></article>
+        <article class="card"><h3>Accurate numbers</h3><p>Stock and seller balances are always updated correctly after each order.</p></article>
+      </div>
+    </section>
+
+    <section class="cta-band">
+      <h2>Start your marketplace today</h2>
+      <a href="signup.html" class="btn">Sign up</a>
+    </section>
   </main>
 
   <footer class="site-footer">
-    <div class="container">
-      <p>&copy; Madi Mart. All rights reserved.</p>
-      <p><a href="contact.html">Contact us</a> &middot; <a href="login.html">Login</a></p>
+    <div class="footer-inner">
+      <div><strong>Madi Mart</strong><br>Online marketplace software for Pakistan.</div>
+      <nav aria-label="Footer navigation">
+        <a href="index.html">Home</a> &middot;
+        <a href="features.html">Features</a> &middot;
+        <a href="services.html">Services</a> &middot;
+        <a href="contact.html">Contact</a>
+      </nav>
     </div>
   </footer>
-
-  <script src="js/common.js"></script>
 </body>
 </html>

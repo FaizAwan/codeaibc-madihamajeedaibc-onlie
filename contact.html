@@ -1,59 +1,90 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Contact Madi Mart | Get in Touch</title>
-  <meta name="description" content="Contact the Madi Mart team for demos, pricing and onboarding help.">
-  <link rel="canonical" href="contact.html">
-  <link rel="stylesheet" href="css/stylex.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Us | Madi Mart</title>
+  <meta name="description" content="Contact Madi Mart. Send us a message about our online marketplace software for Pakistan.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://example.com/contact.html">
+  <meta property="og:title" content="Contact Us | Madi Mart">
+  <meta property="og:description" content="Send a message to the Madi Mart team.">
+  <meta property="og:url" content="https://example.com/contact.html">
+  <meta name="twitter:card" content="summary">
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "ContactPage",
-    "name": "Contact Madi Mart"
-  }
+  {"@context": "https://schema.org", "@type": "ContactPage", "name": "Contact Madi Mart", "url": "https://example.com/contact.html"}
   </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c2185b'/%3E%3Ctext x='32' y='44' font-size='34' font-family='Arial' font-weight='700' text-anchor='middle' fill='%23ffffff'%3EM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/stylex.css">
+  <script src="js/common.js" defer></script>
+  <script src="js/public.js" defer></script>
 </head>
 <body>
   <header class="site-header">
-    <div class="container">
-      <a class="logo" href="index.html">Madi<span>Mart</span></a>
-      <nav class="nav-links" aria-label="Main">
+    <div class="nav-wrap">
+      <a href="index.html" class="brand">Madi<span class="dot">Mart</span></a>
+      <nav class="nav-links" aria-label="Main navigation">
         <a href="index.html">Home</a>
         <a href="about.html">About</a>
         <a href="features.html">Features</a>
         <a href="services.html">Services</a>
+        <a href="contact.html" class="active" aria-current="page">Contact Us</a>
       </nav>
       <div class="nav-actions">
-        <a class="btn btn-outline" href="login.html">Login</a>
-        <a class="btn" href="signup.html">Sign up</a>
+        <a href="login.html" class="btn btn-secondary btn-sm">Login</a>
+        <a href="signup.html" class="btn btn-sm">Sign up</a>
       </div>
     </div>
   </header>
 
-  <main class="section">
-    <div class="container">
-      <h1>Contact Us</h1>
-      <form id="contact-form" class="form" novalidate>
-        <label>Name <input name="name" required></label>
-        <label>Email <input name="email" type="email" required></label>
-        <label>Phone <input name="phone"></label>
-        <label>Subject <input name="subject" required></label>
-        <label>Message <textarea name="message" required></textarea></label>
-        <button class="btn" type="submit">Send message</button>
-      </form>
-    </div>
+  <main>
+    <section class="section">
+      <div class="grid cols-2">
+        <div>
+          <span class="eyebrow">Contact Us</span>
+          <h1>Talk to the Madi Mart team</h1>
+          <p>Have a question about plans, setup or payments? Send us a message and we will reply by email.</p>
+        </div>
+        <div class="card">
+          <form id="contact-form" class="form" novalidate>
+            <div class="field">
+              <label for="c-name">Full name</label>
+              <input id="c-name" name="name" type="text" required autocomplete="name">
+            </div>
+            <div class="field">
+              <label for="c-email">Email</label>
+              <input id="c-email" name="email" type="email" required autocomplete="email">
+            </div>
+            <div class="field">
+              <label for="c-phone">Phone (optional)</label>
+              <input id="c-phone" name="phone" type="tel" autocomplete="tel">
+            </div>
+            <div class="field">
+              <label for="c-subject">Subject</label>
+              <input id="c-subject" name="subject" type="text" required>
+            </div>
+            <div class="field">
+              <label for="c-message">Message</label>
+              <textarea id="c-message" name="message" rows="5" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-block">Send message</button>
+            <div id="alert" class="alert" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
-    <div class="container">
-      <p>&copy; Madi Mart. All rights reserved.</p>
-      <p><a href="login.html">Login</a></p>
+    <div class="footer-inner">
+      <div><strong>Madi Mart</strong><br>Online marketplace software for Pakistan.</div>
+      <nav aria-label="Footer navigation">
+        <a href="index.html">Home</a> &middot;
+        <a href="about.html">About</a> &middot;
+        <a href="features.html">Features</a> &middot;
+        <a href="services.html">Services</a>
+      </nav>
     </div>
   </footer>
-
-  <script src="js/common.js"></script>
-  <script src="js/public.js"></script>
 </body>
 </html>

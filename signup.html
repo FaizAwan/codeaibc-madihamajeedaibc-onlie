@@ -1,53 +1,69 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sign up | Madi Mart</title>
-  <meta name="description" content="Create your Madi Mart marketplace account. PKR 6,000 per month, 30 days to start.">
-  <meta name="robots" content="noindex">
+  <meta name="description" content="Create your Madi Mart marketplace. PKR 6,000 per month with a 30-day plan.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://example.com/signup.html">
+  <meta property="og:title" content="Sign up | Madi Mart">
+  <meta property="og:description" content="Create your own online marketplace with Madi Mart.">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c2185b'/%3E%3Ctext x='32' y='44' font-size='34' font-family='Arial' font-weight='700' text-anchor='middle' fill='%23ffffff'%3EM%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/stylex.css">
+  <script src="js/common.js" defer></script>
+  <script src="js/public.js" defer></script>
 </head>
 <body>
   <header class="site-header">
-    <div class="container">
-      <a class="logo" href="index.html">Madi<span>Mart</span></a>
-      <div class="nav-actions">
-        <a class="btn btn-outline" href="login.html">Login</a>
-      </div>
+    <div class="nav-wrap">
+      <a href="index.html" class="brand">Madi<span class="dot">Mart</span></a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="login.html">Login</a>
+      </nav>
     </div>
   </header>
 
-  <main class="section">
-    <div class="container">
-      <h1 style="text-align:center">Create your Madi Mart</h1>
-      <p style="text-align:center">Plan: PKR 6,000 / month</p>
-      <form id="signup-form" class="form" novalidate>
-        <label>Business name <input name="business_name" required></label>
-        <label>Owner name <input name="owner_name" required></label>
-        <label>Email <input name="email" type="email" required autocomplete="email"></label>
-        <label>Password <input name="password" type="password" minlength="8" required autocomplete="new-password"></label>
-        <label>Payment method
-          <select name="payment_method">
-            <option value="jazzcash">JazzCash</option>
-            <option value="easypaisa">EasyPaisa</option>
-            <option value="card">Card</option>
-            <option value="bank">Bank transfer</option>
-          </select>
-        </label>
-        <button class="btn btn-block" type="submit">Create account</button>
-      </form>
-      <p style="text-align:center;margin-top:1rem">Already have an account? <a href="login.html">Login</a></p>
-    </div>
+  <main>
+    <section class="section">
+      <div class="card form-card">
+        <h1>Create your marketplace</h1>
+        <p class="hint">Plan: PKR 6,000 per month, 30 days. Pay with JazzCash, EasyPaisa, card or bank transfer.</p>
+        <form id="signup-form" class="form" novalidate>
+          <div class="field">
+            <label for="s-business">Business name</label>
+            <input id="s-business" name="business_name" type="text" required>
+          </div>
+          <div class="field">
+            <label for="s-name">Owner name</label>
+            <input id="s-name" name="name" type="text" required autocomplete="name">
+          </div>
+          <div class="field">
+            <label for="s-email">Email</label>
+            <input id="s-email" name="email" type="email" required autocomplete="email">
+          </div>
+          <div class="field">
+            <label for="s-password">Password</label>
+            <input id="s-password" name="password" type="password" minlength="8" required autocomplete="new-password" aria-describedby="s-pass-hint">
+            <span id="s-pass-hint" class="hint">At least 8 characters.</span>
+          </div>
+          <div class="field">
+            <label for="s-method">Payment method</label>
+            <select id="s-method" name="payment_method">
+              <option value="jazzcash">JazzCash</option>
+              <option value="easypaisa">EasyPaisa</option>
+              <option value="card">Card</option>
+              <option value="bank">Bank transfer (approval needed)</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-block">Create account</button>
+          <div id="alert" class="alert" role="status" aria-live="polite"></div>
+        </form>
+        <p class="hint">Already have an account? <a href="login.html">Log in</a></p>
+      </div>
+    </section>
   </main>
-
-  <footer class="site-footer">
-    <div class="container">
-      <p>&copy; Madi Mart. All rights reserved.</p>
-    </div>
-  </footer>
-
-  <script src="js/common.js"></script>
-  <script src="js/public.js"></script>
 </body>
 </html>
