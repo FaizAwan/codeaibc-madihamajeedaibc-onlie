@@ -1,34 +1,52 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shop | Madi Mart</title>
-  <meta name="robots" content="noindex, nofollow">
-  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../css/stylex.css">
-  <script src="../../js/common.js" defer></script>
-  <script src="../../js/shop.js" defer></script>
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="../../index.html" aria-label="Madi Mart home">
-      <img class="brand-logo" src="../../images/logo.svg" alt="Madi Mart logo" width="44" height="44">
-      <span class="brand-name">Madi Mart</span>
-    </a>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
-    <nav class="site-nav" id="site-nav" aria-label="Buyer">
-      <a href="dashboard.html">Dashboard</a>
-      <a href="shop.html">Shop</a>
-      <a href="orders.html">Orders</a>
-      <a href="returns.html">Returns</a>
-      <a href="../../login.html">Log out</a>
+    <nav class="nav container" aria-label="Buyer navigation">
+      <a class="logo" href="../../index.html" aria-label="Madi Mart home">
+        <img src="../../images/logo.svg" width="40" height="40" alt="" aria-hidden="true">
+        <span>Madi Mart</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="shop.html" aria-current="page">Shop</a></li>
+        <li><a href="orders.html">Orders</a></li>
+        <li><a href="returns.html">Returns</a></li>
+        <li><a href="../../login.html">Logout</a></li>
+      </ul>
     </nav>
   </header>
 
-  <main>
-    <h1>Shop</h1>
-    <div id="productList"></div>
+  <main class="container shop-layout">
+    <section class="shop-products" aria-labelledby="products-title">
+      <div class="shop-toolbar">
+        <h1 id="products-title">Shop</h1>
+        <input id="search" type="search" placeholder="Search products" aria-label="Search products">
+        <select id="category" aria-label="Filter by category">
+          <option value="">All categories</option>
+        </select>
+      </div>
+      <p id="shop-status" class="form-status" role="status" aria-live="polite"></p>
+      <div id="product-grid" class="product-grid"></div>
+    </section>
+
+    <aside class="cart" aria-labelledby="cart-title">
+      <h2 id="cart-title">Your cart</h2>
+      <ul id="cart-items" class="cart-items"></ul>
+      <p class="cart-total">Total: <strong id="cart-total">PKR 0</strong></p>
+      <button id="checkout-btn" type="button" class="btn btn-primary" disabled>Place order</button>
+      <p id="checkout-status" class="form-status" role="status" aria-live="polite"></p>
+    </aside>
   </main>
+
+  <script src="../../js/common.js"></script>
+  <script src="../../js/shop.js"></script>
 </body>
 </html>
