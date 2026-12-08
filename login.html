@@ -3,49 +3,42 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login - MarketPlace</title>
+  <title>Log in | Madi Mart</title>
+  <meta name="description" content="Log in to your Madi Mart account to manage your shop or track your orders.">
+  <link rel="canonical" href="login.html">
+  <meta name="robots" content="noindex, follow">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="styles/stylex.css">
+  <script src="js/common.js" defer></script>
+  <script src="js/auth.js" defer></script>
 </head>
 <body>
-<header class="sx-navbar">
-  <div class="sx-container">
-    <a class="sx-logo" href="index.html">MarketPlace</a>
-    <button class="sx-burger" data-burger aria-label="Open menu">&#9776;</button>
-    <nav class="sx-navlinks">
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="Madi Mart home">
+      <img class="brand-logo" src="images/logo.svg" alt="Madi Mart logo" width="44" height="44">
+      <span class="brand-name">Madi Mart</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
       <a href="index.html">Home</a>
       <a href="about.html">About</a>
       <a href="features.html">Features</a>
       <a href="services.html">Services</a>
-      <a href="contact.html">Contact Us</a>
-      <a class="sx-btn sx-btn-outline sx-btn-sm" href="login.html">Login</a>
-      <a class="sx-btn sx-btn-sm" href="signup.html">Sign up</a>
+      <a href="contact.html">Contact</a>
+      <a href="signup.html">Sign up</a>
     </nav>
-  </div>
-</header>
+  </header>
 
-<section class="sx-section">
-  <div class="sx-container">
-    <div class="sx-form-narrow sx-card">
-      <h1>Login</h1>
-      <p class="sx-text-muted">Buyers, sellers, delivery staff and admins sign in here.</p>
-      <div class="sx-alert sx-hidden"></div>
-      <form id="loginForm" novalidate>
-        <div class="sx-field"><label for="email">Email</label><input class="sx-input" type="email" id="email" name="email" required></div>
-        <div class="sx-field"><label for="password">Password</label><input class="sx-input" type="password" id="password" name="password" required></div>
-        <button class="sx-btn sx-btn-block" type="submit">Login</button>
-      </form>
-      <p class="sx-mt-2 sx-center">New business? <a href="signup.html">Sign up</a></p>
-    </div>
-  </div>
-</section>
-
-<footer class="sx-footer">
-  <div class="sx-container sx-flex sx-between">
-    <span>&copy; 2025 MarketPlace. All rights reserved.</span>
-    <span><a href="contact.html">Contact</a></span>
-  </div>
-</footer>
-<script src="js/common.js"></script>
-<script src="js/auth.js"></script>
+  <main>
+    <h1>Log in</h1>
+    <form id="loginForm" novalidate>
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="email" required>
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button type="submit">Log in</button>
+      <p id="formStatus" role="status" aria-live="polite"></p>
+    </form>
+  </main>
 </body>
 </html>

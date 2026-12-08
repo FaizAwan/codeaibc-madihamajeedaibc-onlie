@@ -3,51 +3,32 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Orders | Madi Mart</title>
+  <title>Orders | Madi Mart</title>
   <meta name="robots" content="noindex, nofollow">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c2185b'/%3E%3Ctext x='32' y='44' font-size='34' font-family='Arial' font-weight='700' text-anchor='middle' fill='%23ffffff'%3EM%3C/text%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
   <link rel="stylesheet" href="../../css/stylex.css">
   <script src="../../js/common.js" defer></script>
   <script src="../../js/orders.js" defer></script>
 </head>
 <body>
   <header class="site-header">
-    <div class="nav-wrap">
-      <a href="../../index.html" class="brand">Madi<span class="dot">Mart</span></a>
-      <nav class="nav-links" aria-label="Buyer navigation">
-        <a href="dashboard.html">Dashboard</a>
-        <a href="shop.html">Shop</a>
-        <a href="orders.html" class="active" aria-current="page">Orders</a>
-        <a href="returns.html">Returns</a>
-        <a href="../../login.html" class="side-login">Login</a>
-      </nav>
-      <div class="nav-actions">
-        <button id="logout-btn" type="button" class="btn btn-secondary btn-sm">Log out</button>
-      </div>
-    </div>
+    <a class="brand" href="../../index.html" aria-label="Madi Mart home">
+      <img class="brand-logo" src="../../images/logo.svg" alt="Madi Mart logo" width="44" height="44">
+      <span class="brand-name">Madi Mart</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="site-nav" id="site-nav" aria-label="Buyer">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="shop.html">Shop</a>
+      <a href="orders.html">Orders</a>
+      <a href="returns.html">Returns</a>
+      <a href="../../login.html">Log out</a>
+    </nav>
   </header>
 
-  <main class="section">
-    <h1>My orders</h1>
-    <div class="toolbar">
-      <input id="search" class="input" type="search" placeholder="Search orders" aria-label="Search orders" oninput="filterTable('orders', this.value)">
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr><th scope="col">Order</th><th scope="col">Date</th><th scope="col">Total (PKR)</th><th scope="col">Status</th></tr>
-        </thead>
-        <tbody id="orders"></tbody>
-      </table>
-    </div>
-    <div id="alert" class="alert" role="status" aria-live="polite"></div>
+  <main>
+    <h1>Your orders</h1>
+    <div id="orderList"></div>
   </main>
-
-  <div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="modal-box">
-      <h3 id="modal-title"></h3>
-      <div id="modal-body"></div>
-    </div>
-  </div>
 </body>
 </html>

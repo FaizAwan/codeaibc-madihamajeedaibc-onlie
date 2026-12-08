@@ -3,48 +3,38 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Contact Us - MarketPlace</title>
+  <title>Contact Madi Mart | Online Marketplace Support</title>
+  <meta name="description" content="Contact the Madi Mart team for questions about selling online in Pakistan or our multi-vendor marketplace.">
+  <link rel="canonical" href="contact.html">
+  <meta name="robots" content="index, follow">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta property="og:image" content="images/logo.svg">
+  <meta property="og:image:width" content="48">
+  <meta property="og:image:height" content="48">
+  <meta name="twitter:card" content="summary">
   <link rel="stylesheet" href="styles/stylex.css">
+  <script src="js/main.js" defer></script>
 </head>
 <body>
-<header class="sx-navbar">
-  <div class="sx-container">
-    <a class="sx-logo" href="index.html">MarketPlace</a>
-    <button class="sx-burger" data-burger aria-label="Open menu">&#9776;</button>
-    <nav class="sx-navlinks">
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="Madi Mart home">
+      <img class="brand-logo" src="images/logo.svg" alt="Madi Mart logo" width="44" height="44">
+      <span class="brand-name">Madi Mart</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
       <a href="index.html">Home</a>
       <a href="about.html">About</a>
       <a href="features.html">Features</a>
       <a href="services.html">Services</a>
-      <a href="contact.html">Contact Us</a>
-      <a class="sx-btn sx-btn-outline sx-btn-sm" href="login.html">Login</a>
-      <a class="sx-btn sx-btn-sm" href="signup.html">Sign up</a>
+      <a href="login.html">Login</a>
+      <a href="signup.html">Sign up</a>
     </nav>
-  </div>
-</header>
+  </header>
 
-<section class="sx-section">
-  <div class="sx-container">
-    <div class="sx-form-narrow sx-card">
-      <h1>Contact Us</h1>
-      <p class="sx-text-muted">Send us a message and we will reply by email.</p>
-      <div id="contactAlert" class="sx-alert sx-hidden"></div>
-      <form id="contactForm" novalidate>
-        <div class="sx-field"><label for="name">Your name</label><input class="sx-input" id="name" name="name" required maxlength="120"></div>
-        <div class="sx-field"><label for="email">Email</label><input class="sx-input" type="email" id="email" name="email" required></div>
-        <div class="sx-field"><label for="message">Message</label><textarea class="sx-textarea" id="message" name="message" required maxlength="2000"></textarea></div>
-        <button class="sx-btn sx-btn-block" type="submit">Send message</button>
-      </form>
-    </div>
-  </div>
-</section>
-
-<footer class="sx-footer">
-  <div class="sx-container sx-flex sx-between">
-    <span>&copy; 2025 MarketPlace. All rights reserved.</span>
-    <span><a href="about.html">About</a></span>
-  </div>
-</footer>
-<script src="js/main.js"></script>
+  <main>
+    <h1>Contact us</h1>
+    <p>Email us and our team will reply within one business day.</p>
+  </main>
 </body>
 </html>

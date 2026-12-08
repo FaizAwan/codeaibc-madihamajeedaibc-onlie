@@ -3,45 +3,32 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Buyer Dashboard | CodeAIBC</title>
-  <meta name="description" content="Your CodeAIBC buyer dashboard: orders, returns and shopping.">
-  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <title>Buyer dashboard | Madi Mart</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
   <link rel="stylesheet" href="../../css/stylex.css">
+  <script src="../../js/common.js" defer></script>
+  <script src="../../js/app.js" defer></script>
 </head>
 <body>
-  <div class="app-layout">
-    <aside class="sidebar">
-      <a href="../../index.html" class="brand" aria-label="CodeAIBC home"></a>
+  <header class="site-header">
+    <a class="brand" href="../../index.html" aria-label="Madi Mart home">
+      <img class="brand-logo" src="../../images/logo.svg" alt="Madi Mart logo" width="44" height="44">
+      <span class="brand-name">Madi Mart</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="site-nav" id="site-nav" aria-label="Buyer">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="shop.html">Shop</a>
+      <a href="orders.html">Orders</a>
+      <a href="returns.html">Returns</a>
+      <a href="../../login.html">Log out</a>
+    </nav>
+  </header>
 
-      <nav aria-label="Buyer navigation">
-        <ul>
-          <li><a href="dashboard.html" class="nav-link active" aria-current="page"><span>Dashboard</span></a></li>
-          <li><a href="shop.html" class="nav-link"><span>Shop</span></a></li>
-          <li><a href="orders.html" class="nav-link"><span>My Orders</span></a></li>
-          <li><a href="returns.html" class="nav-link"><span>Returns</span></a></li>
-        </ul>
-      </nav>
-
-      <div class="sidebar-footer">
-        <ul id="sidebar-auth" style="list-style:none;margin:0;padding:0;"></ul>
-      </div>
-    </aside>
-
-    <main class="main">
-      <div id="alert" class="alert" hidden role="status" aria-live="polite"></div>
-      <h1>Dashboard</h1>
-      <div class="card">
-        <p>Welcome back. Use the sidebar to browse the shop, track orders or manage returns.</p>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-top:20px;">
-        <div class="card"><p class="badge">Orders</p><h2 id="stat-orders">0</h2></div>
-        <div class="card"><p class="badge">Total spent</p><h2 id="stat-spent">0</h2></div>
-        <div class="card"><p class="badge">Returns</p><h2 id="stat-returns">0</h2></div>
-      </div>
-    </main>
-  </div>
-
-  <script src="../../js/common.js"></script>
-  <script src="../../js/app.js"></script>
+  <main>
+    <h1>Your dashboard</h1>
+    <p>Welcome back. Browse the shop, track your orders and manage returns.</p>
+  </main>
 </body>
 </html>

@@ -1,49 +1,115 @@
-/* Shared stylesheet for the public pages (index, about, features, services, contact, login, signup). */
+/* ==========================================================
+   StyleX - shared stylesheet for the public website
+   Design tokens live in :root so colours stay consistent.
+   ========================================================== */
 
 :root {
-  --brand: #0f766e;
-  --brand-dark: #115e59;
-  --text: #1f2937;
-  --muted: #6b7280;
-  --surface: #ffffff;
-  --radius: 12px;
+  --mm-green: #16a34a;
+  --mm-teal: #0f766e;
+  --mm-ink: #0f172a;
+  --mm-muted: #475569;
+  --mm-bg: #ffffff;
+  --mm-focus: #1d4ed8;
+  --mm-logo-size: clamp(32px, 4vw, 44px);
+  --mm-transition: 180ms ease;
 }
 
-* { box-sizing: border-box; }
+*,
+*::before,
+*::after { box-sizing: border-box; }
 
 body {
   margin: 0;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  color: var(--text);
-  background: #f9fafb;
+  color: var(--mm-ink);
+  background: var(--mm-bg);
   line-height: 1.5;
 }
 
-/* Brand area in the header: logo mark next to the site name */
+/* ---------- Header and brand logo ---------- */
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px clamp(12px, 3vw, 32px);
+  border-bottom: 1px solid #e2e8f0;
+  background: var(--mm-bg);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
-  font-weight: 700;
-  font-size: clamp(1rem, 2.5vw, 1.25rem);
-  color: var(--brand-dark);
+  gap: 10px;
   text-decoration: none;
+  color: var(--mm-ink);
+  border-radius: 10px;
+  min-width: 0;
 }
 
-/* The logo image itself: fixed size so it never shifts the layout (CLS) */
 .brand-logo {
-  width: 36px;
-  height: 36px;
+  width: var(--mm-logo-size);
+  height: var(--mm-logo-size);
   flex: 0 0 auto;
   display: block;
+  transition: transform var(--mm-transition), opacity var(--mm-transition);
 }
 
-.brand:focus-visible {
-  outline: 3px solid var(--brand);
-  outline-offset: 4px;
-  border-radius: 6px;
+.brand-name {
+  font-weight: 700;
+  font-size: clamp(1rem, 2.2vw, 1.25rem);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 
-@media (max-width: 480px) {
-  .brand-logo { width: 30px; height: 30px; }
+.brand:hover .brand-logo { transform: scale(1.05); opacity: 0.92; }
+
+.brand:focus-visible,
+.site-nav a:focus-visible,
+.nav-toggle:focus-visible {
+  outline: 3px solid var(--mm-focus);
+  outline-offset: 3px;
 }
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+}
+
+.site-nav a {
+  color: var(--mm-muted);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color var(--mm-transition);
+}
+
+.site-nav a:hover { color: var(--mm-green); }
+
+.nav-toggle {
+  display: none;
+  background: none;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+@media (max-width: 720px) {
+  .nav-toggle { display: inline-flex; }
+  .site-nav { display: none; width: 100%; flex-direction: column; align-items: flex-start; }
+  .site-nav.is-open { display: flex; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-logo, .site-nav a { transition: none; }
+  .brand:hover .brand-logo { transform: none; }
+}
+
+/* ---------- Page content (existing styles kept) ---------- */
+.hero, main, section { max-width: 100%; }
+img { max-width: 100%; height: auto; }
