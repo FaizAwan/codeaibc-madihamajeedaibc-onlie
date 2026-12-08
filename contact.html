@@ -3,48 +3,45 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Contact Us | Madi Mart</title>
-  <meta name="description" content="Contact Madi Mart. Reach us by email, phone or the contact form, and find our address and business hours.">
-  <meta name="robots" content="index, follow">
+  <title>Contact Us | AIBC</title>
+  <meta name="description" content="Contact AIBC. Email aibc1.madihamajeed@gmail.com, call us, or send a message through our contact form.">
   <link rel="canonical" href="contact.html">
+  <meta property="og:title" content="Contact Us | AIBC">
+  <meta property="og:description" content="Get in touch with AIBC by email, phone or our contact form.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Contact Us | Madi Mart">
-  <meta property="og:description" content="Contact Madi Mart. Reach us by email, phone or the contact form.">
-  <meta property="og:url" content="contact.html">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Contact Us | Madi Mart">
-  <meta name="twitter:description" content="Contact Madi Mart. Reach us by email, phone or the contact form.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/stylex.css">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "Organization",
-    "name": "Madi Mart",
+    "name": "AIBC",
     "contactPoint": {
       "@type": "ContactPoint",
       "contactType": "customer support",
-      "name": "Madiha Majeed",
       "email": "aibc1.madihamajeed@gmail.com",
-      "telephone": "+92 300 0000000",
+      "telephone": "+92-300-0000000",
+      "areaServed": "PK",
       "availableLanguage": ["English", "Urdu"]
     }
   }
   </script>
 </head>
 <body>
+
   <header class="site-header">
-    <nav class="nav container" aria-label="Main navigation">
-      <a href="index.html" class="logo">Madi Mart</a>
+    <nav class="nav container">
+      <a href="index.html" class="brand">AIBC</a>
       <ul class="nav-links">
         <li><a href="index.html">Home</a></li>
         <li><a href="about.html">About</a></li>
         <li><a href="features.html">Features</a></li>
         <li><a href="services.html">Services</a></li>
-        <li><a href="contact.html" class="active" aria-current="page">Contact</a></li>
+        <li><a href="contact.html" aria-current="page">Contact</a></li>
       </ul>
       <div class="nav-actions">
-        <a href="login.html" class="btn btn-outline">Login</a>
+        <a href="login.html" class="btn btn-secondary">Log in</a>
         <a href="signup.html" class="btn btn-primary">Sign up</a>
       </div>
     </nav>
@@ -54,69 +51,78 @@
     <section class="page-hero">
       <div class="container">
         <h1>Contact Us</h1>
-        <p>Have a question about Madi Mart? Send us a message and our team will get back to you soon.</p>
+        <p class="lead">We would love to hear from you. Reach out by email, phone, or send us a message below.</p>
       </div>
     </section>
 
     <section class="section">
-      <div class="container contact-layout">
+      <div class="container contact-grid">
+
+        <!-- Contact information card (edit values in js/public.js > CONTACT_INFO) -->
         <aside class="card contact-info" aria-labelledby="contact-info-title">
-          <h2 id="contact-info-title">Contact information</h2>
-          <dl class="contact-list">
-            <div>
-              <dt>Name</dt>
-              <dd id="contact-name">Madiha Majeed</dd>
-            </div>
-            <div>
-              <dt>Email</dt>
-              <dd><a id="contact-email" href="mailto:aibc1.madihamajeed@gmail.com">aibc1.madihamajeed@gmail.com</a></dd>
-            </div>
-            <div>
-              <dt>Phone</dt>
-              <dd><a id="contact-phone" href="tel:+923000000000">+92 300 0000000</a></dd>
-            </div>
-            <div>
-              <dt>Address</dt>
-              <dd><address id="contact-address">Your Address, City, Pakistan</address></dd>
-            </div>
-            <div>
-              <dt>Business hours</dt>
-              <dd id="contact-hours">Mon - Sat, 9:00 AM - 6:00 PM</dd>
-            </div>
-          </dl>
+          <h2 id="contact-info-title">Get in touch</h2>
+          <ul class="contact-list">
+            <li>
+              <span class="contact-icon" aria-hidden="true">&#9993;</span>
+              <div>
+                <span class="contact-label">Email</span>
+                <a href="mailto:aibc1.madihamajeed@gmail.com" data-contact-href="email" data-contact="email">aibc1.madihamajeed@gmail.com</a>
+              </div>
+            </li>
+            <li>
+              <span class="contact-icon" aria-hidden="true">&#9742;</span>
+              <div>
+                <span class="contact-label">Phone</span>
+                <a href="tel:+923000000000" data-contact-href="phone" data-contact="phone">+92 300 0000000</a>
+              </div>
+            </li>
+            <li>
+              <span class="contact-icon" aria-hidden="true">&#9906;</span>
+              <div>
+                <span class="contact-label">Address</span>
+                <address data-contact="address">Your Street, Your City, Pakistan</address>
+              </div>
+            </li>
+            <li>
+              <span class="contact-icon" aria-hidden="true">&#128339;</span>
+              <div>
+                <span class="contact-label">Business hours</span>
+                <span data-contact="hours">Mon - Sat, 9:00 AM - 6:00 PM</span>
+              </div>
+            </li>
+          </ul>
+          <p class="contact-note">We usually reply within one business day.</p>
         </aside>
 
+        <!-- Contact form (posts to api/public/contact.php) -->
         <div class="card contact-form-card">
           <h2>Send us a message</h2>
-          <form id="contact-form" novalidate>
+          <form id="contact-form" class="form" novalidate>
             <div class="form-group">
-              <label for="contact-name-input">Full name</label>
-              <input id="contact-name-input" name="name" type="text" autocomplete="name" required>
+              <label for="contact-name">Your name <span aria-hidden="true">*</span></label>
+              <input type="text" id="contact-name" name="name" autocomplete="name" required>
             </div>
             <div class="form-group">
-              <label for="contact-email-input">Email</label>
-              <input id="contact-email-input" name="email" type="email" autocomplete="email" required>
+              <label for="contact-email">Email address <span aria-hidden="true">*</span></label>
+              <input type="email" id="contact-email" name="email" autocomplete="email" required>
             </div>
             <div class="form-group">
-              <label for="contact-message">Message</label>
+              <label for="contact-message">Message <span aria-hidden="true">*</span></label>
               <textarea id="contact-message" name="message" rows="5" required></textarea>
             </div>
             <button type="submit" class="btn btn-primary btn-block">Send message</button>
             <p id="contact-status" class="form-status" role="status" aria-live="polite"></p>
           </form>
         </div>
+
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>&copy; <span id="year"></span> Madi Mart. All rights reserved.</p>
-      <nav aria-label="Footer navigation">
-        <a href="about.html">About</a>
-        <a href="services.html">Services</a>
-        <a href="contact.html">Contact</a>
-      </nav>
+      <p>&copy; <span id="year"></span> AIBC. All rights reserved.</p>
+      <p>Email: <a href="mailto:aibc1.madihamajeed@gmail.com" data-contact-href="email" data-contact="email">aibc1.madihamajeed@gmail.com</a></p>
     </div>
   </footer>
 

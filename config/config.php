@@ -1,21 +1,22 @@
 <?php
-// Central configuration. Change these values for your own computer.
-// Tip: keep real passwords out of source control in a production app.
+// ----------------------------------------------------------------------------
+// config/config.php
+// Central configuration. Edit values here instead of inside page files.
+// ----------------------------------------------------------------------------
 
-return [
-    'db' => [
-        'host'    => '127.0.0.1',
-        'port'    => 3306,
-        'name'    => 'marketplace_saas',
-        'user'    => 'root',
-        'pass'    => '',
-        'charset' => 'utf8mb4',
-    ],
-    'app' => [
-        'name'          => 'Online Marketplace SaaS',
-        'currency'      => 'PKR',
-        'plan_price'    => 6000,      // PKR per month
-        'plan_days'     => 30,        // subscription length
-        'session_name'  => 'mkt_session',
-    ],
-];
+// Database connection (MySQL / MariaDB).
+define('DB_HOST', 'localhost');
+define('DB_NAME', 'aibc_app');
+define('DB_USER', 'root');
+define('DB_PASS', '');
+define('DB_CHARSET', 'utf8mb4');
+
+// Site identity.
+define('SITE_NAME', 'AIBC');
+
+// Single source of truth for the public contact email.
+// Used by the contact form API and any mail / notification logic.
+define('SITE_CONTACT_EMAIL', 'aibc1.madihamajeed@gmail.com');
+
+// Session / security.
+define('SESSION_NAME', 'aibc_session');
