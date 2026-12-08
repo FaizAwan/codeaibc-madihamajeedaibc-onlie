@@ -1,67 +1,94 @@
-// Shared helpers used by every page: AJAX (fetch + JSON), alerts, modals,
-// and the table search/print features.
+// Shared helpers used by every page (AJAX wrapper, alerts, modal, escaping, print)
 
-// Send JSON to the API and always get a JSON answer back.
-async function api(url, method = 'GET', data = null) {
-  const options = {
-    method,
-    headers: { 'Content-Type': 'application/json' },
+// Fetch JSON from the API. Throws an Error with the server message on failure.
+async function api(url, options = {}) {
+  const opts = {
+    method: options.method || 'GET',
     credentials: 'same-origin',
+    headers: { 'Accept': 'application/json' }
   };
-  if (data && method !== 'GET') options.body = JSON.stringify(data);
-  const res = await fetch(url, options);
-  let json;
-  try { json = await res.json(); }
-  catch (e) { throw new Error('Server returned an invalid response.'); }
+  if (options.body !== undefined) {
+    opts.headers['Content-Type'] = 'application/json';
+    opts.body = JSON.stringify(options.body);
+  }
+  const res = await fetch(url, opts);
+  let json = {};
+  try { json = await res.json(); } catch (e) { /* non-JSON response */ }
   if (!res.ok || json.ok === false) {
-    throw new Error(json.error || 'Something went wrong.');
+    throw new Error(json.error || ('Request failed (' + res.status + ')'));
   }
   return json;
 }
 
-// Show a success or error message in an element with id="alert".
+// Show a short message at the top of the page
 function showAlert(message, type = 'success') {
-  const box = document.getElementById('alert');
-  if (!box) { alert(message); return; }
-  box.className = 'alert show alert-' + type;
-  box.textContent = message;
-  setTimeout(() => box.classList.remove('show'), 4000);
+  const el = document.getElementById('alert');
+  if (!el) return;
+  el.textContent = message;
+  el.className = 'alert show alert-' + type;
+  clearTimeout(el._timer);
+  el._timer = setTimeout(function () { el.classList.remove('show'); }, 4000);
 }
 
-// Simple search: hides table rows that do not contain the search text.
-function filterTable(tableId, text) {
-  const q = text.toLowerCase();
-  document.querySelectorAll('#' + tableId + ' tbody tr').forEach(row => {
-    row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+// Filter rows of a table by typing in an input (client-side helper)
+function filterTable(inputId, tableId) {
+  const input = document.getElementById(inputId);
+  const table = document.getElementById(tableId);
+  if (!input || !table) return;
+  input.addEventListener('input', function () {
+    const term = input.value.toLowerCase();
+    table.querySelectorAll('tbody tr').forEach(function (row) {
+      row.hidden = !row.textContent.toLowerCase().includes(term);
+    });
   });
 }
 
-// Open/close the shared modal.
-function openModal(title, html) {
-  document.getElementById('modal-title').textContent = title;
-  document.getElementById('modal-body').innerHTML = html;
-  document.getElementById('modal').classList.add('open');
-}
-function closeModal() {
-  document.getElementById('modal').classList.remove('open');
-}
-
-// Escape text before putting it into HTML (protects against XSS).
-function esc(value) {
-  return String(value ?? '').replace(/[&<>"']/g, c => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  }[c]));
-}
-
-// Print the page (used by the printable report button).
-function printReport() { window.print(); }
-
-// Dashboard sidebar: highlight the current page
-document.addEventListener('DOMContentLoaded', () => {
-  const here = location.pathname.split('/').pop();
-  document.querySelectorAll('.sidebar a').forEach(a => {
-    if (a.getAttribute('href') === here) a.classList.add('active');
-  });
+// Open the shared modal with a title and HTML body
+function openModal(title, bodyHtml) {
   const modal = document.getElementById('modal');
-  if (modal) modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+  const titleEl = document.getElementById('modal-title');
+  const bodyEl = document.getElementById('modal-body');
+  if (!modal || !titleEl || !bodyEl) return;
+  titleEl.textContent = title;
+  bodyEl.innerHTML = bodyHtml;
+  modal.hidden = false;
+  modal.classList.add('open');
+  const first = modal.querySelector('input, button, select, textarea');
+  if (first) first.focus();
+}
+
+function closeModal() {
+  const modal = document.getElementById('modal');
+  if (!modal) return;
+  modal.classList.remove('open');
+  modal.hidden = true;
+}
+
+// Escape text before putting it into HTML (prevents XSS)
+function esc(value) {
+  return String(value === null || value === undefined ? '' : value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+// Print a report area in a print-friendly way
+function printReport(title, html) {
+  const w = window.open('', '_blank');
+  if (!w) return;
+  w.document.write(
+    '<!DOCTYPE html><html><head><title>' + esc(title) + '</title>' +
+    '<link rel="stylesheet" href="' + new URL('css/stylex.css', location.href).href + '">' +
+    '</head><body class="print-body"><h1>' + esc(title) + '</h1>' + html + '</body></html>'
+  );
+  w.document.close();
+  w.focus();
+  w.print();
+}
+
+// Close modal with Escape key
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') closeModal();
 });

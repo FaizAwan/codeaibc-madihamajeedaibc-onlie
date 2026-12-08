@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>My Returns | Online Marketplace</title>
+  <link rel="stylesheet" href="../../css/stylex.css">
+</head>
+<body class="app-body">
+  <header class="app-header">
+    <a class="brand" href="../../index.html">Marketplace</a>
+    <nav aria-label="Buyer navigation">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="shop.html">Shop</a>
+      <a href="orders.html">Orders</a>
+      <a href="returns.html" aria-current="page">Returns</a>
+    </nav>
+    <button class="btn btn-secondary" id="logout-btn" type="button">Logout</button>
+  </header>
+
+  <main class="container">
+    <h1>My returns</h1>
+    <div id="alert" class="alert" role="status" aria-live="polite"></div>
+    <div id="returns" class="table-wrap" aria-live="polite">
+      <p class="empty-state">Loading returns...</p>
+    </div>
+  </main>
+
+  <script src="../../js/common.js"></script>
+  <script src="../../js/returns.js"></script>
+</body>
+</html>

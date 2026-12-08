@@ -1,51 +1,31 @@
 <?php
-// Dashboard totals. Every query filters by tenant_id (multi-tenant safety).
+// GET api/dashboard/stats.php - totals for the logged-in buyer (tenant-scoped)
 require_once __DIR__ . '/../_bootstrap.php';
 
-$guard = tenant_guard();
-$tid   = $guard['tenant_id'];
-$user  = $guard['user'];
-$pdo   = db();
+$user = require_login();
+tenant_guard($user);
 
-function scalar(PDO $pdo, string $sql, array $params): string
-{
+function scalar(PDO $pdo, string $sql, array $params): float {
     $s = $pdo->prepare($sql);
     $s->execute($params);
-    return (string)($s->fetchColumn() ?? 0);
+    return (float)$s->fetchColumn();
 }
 
-$role = $user['role'];
-$stats = [];
+$pdo = db();
+$t   = (int)$user['tenant_id'];
+$uid = (int)$user['id'];
 
-if ($role === 'admin') {
-    $stats = [
-        ['label' => 'Sellers',  'value' => scalar($pdo, 'SELECT COUNT(*) FROM sellers WHERE tenant_id = ?', [$tid])],
-        ['label' => 'Products', 'value' => scalar($pdo, 'SELECT COUNT(*) FROM products WHERE tenant_id = ?', [$tid])],
-        ['label' => 'Orders',   'value' => scalar($pdo, 'SELECT COUNT(*) FROM orders WHERE tenant_id = ?', [$tid])],
-        ['label' => 'Revenue (PKR)', 'value' => scalar($pdo, "SELECT COALESCE(SUM(amount),0) FROM payments WHERE tenant_id = ? AND status='paid'", [$tid])],
-    ];
-} elseif ($role === 'seller') {
-    $seller = $pdo->prepare('SELECT id, balance FROM sellers WHERE tenant_id = ? AND user_id = ?');
-    $seller->execute([$tid, $user['id']]);
-    $s = $seller->fetch();
-    $sid = $s ? (int)$s['id'] : 0;
-    $stats = [
-        ['label' => 'My products', 'value' => scalar($pdo, 'SELECT COUNT(*) FROM products WHERE tenant_id = ? AND seller_id = ?', [$tid, $sid])],
-        ['label' => 'Balance (PKR)', 'value' => $s ? (string)$s['balance'] : '0'],
-    ];
-} elseif ($role === 'buyer') {
-    $buyer = $pdo->prepare('SELECT id FROM buyers WHERE tenant_id = ? AND user_id = ?');
-    $buyer->execute([$tid, $user['id']]);
-    $bid = (int)($buyer->fetchColumn() ?: 0);
-    $stats = [
-        ['label' => 'My orders', 'value' => scalar($pdo, 'SELECT COUNT(*) FROM orders WHERE tenant_id = ? AND buyer_id = ?', [$tid, $bid])],
-        ['label' => 'Items in cart', 'value' => scalar($pdo, 'SELECT COALESCE(SUM(quantity),0) FROM cart_items WHERE tenant_id = ? AND buyer_id = ?', [$tid, $bid])],
-    ];
-} elseif ($role === 'delivery') {
-    $stats = [
-        ['label' => 'Orders to ship', 'value' => scalar($pdo, "SELECT COUNT(*) FROM orders WHERE tenant_id = ? AND status='placed'", [$tid])],
-        ['label' => 'Delivered', 'value' => scalar($pdo, "SELECT COUNT(*) FROM orders WHERE tenant_id = ? AND status='delivered'", [$tid])],
-    ];
+if ($user['role'] === 'buyer') {
+    $orders = scalar($pdo,
+        'SELECT COUNT(*) FROM orders o JOIN buyers b ON b.id = o.buyer_id AND b.tenant_id = o.tenant_id
+         WHERE o.tenant_id = ? AND b.user_id = ?', [$t, $uid]);
+    $spent = scalar($pdo,
+        'SELECT COALESCE(SUM(o.total_pkr),0) FROM orders o JOIN buyers b ON b.id = o.buyer_id AND b.tenant_id = o.tenant_id
+         WHERE o.tenant_id = ? AND b.user_id = ?', [$t, $uid]);
+    $returns = scalar($pdo,
+        'SELECT COUNT(*) FROM returns r JOIN buyers b ON b.id = r.buyer_id AND b.tenant_id = r.tenant_id
+         WHERE r.tenant_id = ? AND b.user_id = ? AND r.status = "requested"', [$t, $uid]);
+    json_out(['data' => ['orders' => $orders, 'spent' => $spent, 'returns' => $returns]]);
 }
 
-json_out(['ok' => true, 'stats' => $stats]);
+json_error('Dashboard not available for this role yet.', 403);

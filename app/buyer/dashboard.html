@@ -3,30 +3,34 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Buyer Dashboard</title>
+  <meta name="robots" content="noindex">
+  <title>Buyer Dashboard | Online Marketplace</title>
   <link rel="stylesheet" href="../../css/stylex.css">
 </head>
-<body>
-  <div class="app-shell">
-    <aside class="sidebar">
-      <a href="../../index.html" class="brand">Marketplace</a>
-      <a href="dashboard.html">Dashboard</a>
-      <a href="shop.html">Shop & Cart</a>
-      <a href="orders.html">My Orders</a>
+<body class="app-body">
+  <header class="app-header">
+    <a class="brand" href="../../index.html">Marketplace</a>
+    <nav aria-label="Buyer navigation">
+      <a href="dashboard.html" aria-current="page">Dashboard</a>
+      <a href="shop.html">Shop</a>
+      <a href="orders.html">Orders</a>
       <a href="returns.html">Returns</a>
-      <a href="#" onclick="logout();return false;">Logout</a>
-    </aside>
-    <main class="app-main">
-      <div class="page-head"><h2>Welcome</h2></div>
-      <div id="alert" class="alert"></div>
-      <div class="grid" id="stats"></div>
-    </main>
-  </div>
+    </nav>
+    <button class="btn btn-secondary" id="logout-btn" type="button">Logout</button>
+  </header>
+
+  <main class="container">
+    <h1>Buyer dashboard</h1>
+    <div id="alert" class="alert" role="status" aria-live="polite"></div>
+    <section class="stats" id="stats" aria-live="polite">
+      <div class="card"><p class="label">Orders</p><p class="value" data-stat="orders">0</p></div>
+      <div class="card"><p class="label">Total spent</p><p class="value" data-stat="spent">PKR 0</p></div>
+      <div class="card"><p class="label">Open returns</p><p class="value" data-stat="returns">0</p></div>
+    </section>
+    <p><a class="btn btn-primary" href="shop.html">Start shopping</a></p>
+  </main>
 
   <script src="../../js/common.js"></script>
   <script src="../../js/app.js"></script>
-  <script>
-    loadDashboard('buyer', 'stats');
-  </script>
 </body>
 </html>
