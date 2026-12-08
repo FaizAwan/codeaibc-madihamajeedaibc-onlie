@@ -1,47 +1,87 @@
 <?php
-// Create a new product for the logged-in tenant.
-// Uses the shared helpers from api/_bootstrap.php.
+/**
+ * POST /api/products/create.php
+ * Creates a new product for the logged-in user's tenant.
+ * Expects JSON body: name, description, price, stock, category, image_url
+ */
 require_once __DIR__ . '/../_bootstrap.php';
 
-require_login();
-$tenantId = tenant_guard();
+$user = require_login();
+tenant_guard($user);
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    json_error('Method not allowed', 405);
+}
 
 $data = body();
-require_fields($data, ['name', 'category', 'price', 'stock']);
+require_fields($data, ['name', 'price', 'stock']);
 
-$name     = clean($data['name']);
-$category = clean($data['category']);
-$price    = filter_var($data['price'], FILTER_VALIDATE_FLOAT);
-$stock    = filter_var($data['stock'], FILTER_VALIDATE_INT);
-
-if ($name === '' || mb_strlen($name) > 150) {
-    json_error('Product name is required (max 150 characters).', 422);
-}
-if ($category === '' || mb_strlen($category) > 80) {
-    json_error('Category is required (max 80 characters).', 422);
-}
-if ($price === false || $price < 0) {
-    json_error('Price must be a valid number greater than or equal to 0.', 422);
-}
-if ($stock === false || $stock < 0) {
-    json_error('Stock must be a whole number greater than or equal to 0.', 422);
+// --- Name: 2 to 120 characters
+$name = clean($data['name'] ?? '');
+$nameLen = mb_strlen($name);
+if ($nameLen < 2 || $nameLen > 120) {
+    json_error('Product name must be between 2 and 120 characters.', 400, 'name');
 }
 
-$pdo = db();
-$stmt = $pdo->prepare(
-    'INSERT INTO products (tenant_id, name, category, price, stock)
-     VALUES (:tenant_id, :name, :category, :price, :stock)'
-);
-$stmt->execute([
-    ':tenant_id' => $tenantId,
-    ':name'      => $name,
-    ':category'  => $category,
-    ':price'     => round($price, 2),
-    ':stock'     => $stock,
-]);
+// --- Description: optional, up to 1000 characters
+$description = clean($data['description'] ?? '');
+if (mb_strlen($description) > 1000) {
+    json_error('Description must be 1000 characters or fewer.', 400, 'description');
+}
 
-json_out([
-    'ok'         => true,
-    'message'    => 'Product added successfully.',
-    'product_id' => (int) $pdo->lastInsertId(),
-], 201);
+// --- Price: positive decimal with at most two decimal places
+$rawPrice = trim((string)$data['price']);
+if (!preg_match('/^\d+(\.\d{1,2})?$/', $rawPrice) || (float)$rawPrice <= 0) {
+    json_error('Price must be a positive number with up to two decimal places.', 400, 'price');
+}
+$price = number_format((float)$rawPrice, 2, '.', '');
+
+// --- Stock: non-negative integer
+$rawStock = trim((string)$data['stock']);
+if (!preg_match('/^\d+$/', $rawStock)) {
+    json_error('Stock must be a whole number of zero or more.', 400, 'stock');
+}
+$stock = (int)$rawStock;
+
+// --- Category: optional, free text up to 60 characters
+$category = clean($data['category'] ?? '');
+if (mb_strlen($category) > 60) {
+    json_error('Category must be 60 characters or fewer.', 400, 'category');
+}
+
+// --- Image URL: optional, must be a valid http(s) URL
+$imageUrl = trim((string)($data['image_url'] ?? ''));
+if ($imageUrl !== '') {
+    if (mb_strlen($imageUrl) > 255 || !filter_var($imageUrl, FILTER_VALIDATE_URL)
+        || !preg_match('#^https?://#i', $imageUrl)) {
+        json_error('Image URL must be a valid http or https link.', 400, 'image_url');
+    }
+} else {
+    $imageUrl = null;
+}
+
+try {
+    $pdo = db();
+    $stmt = $pdo->prepare(
+        'INSERT INTO products (tenant_id, name, description, category, price, stock, image_url, created_at)
+         VALUES (:tenant_id, :name, :description, :category, :price, :stock, :image_url, NOW())'
+    );
+    $stmt->execute([
+        ':tenant_id'   => $user['tenant_id'],
+        ':name'        => $name,
+        ':description' => $description !== '' ? $description : null,
+        ':category'    => $category !== '' ? $category : null,
+        ':price'       => $price,
+        ':stock'       => $stock,
+        ':image_url'   => $imageUrl,
+    ]);
+
+    json_out([
+        'success' => true,
+        'message' => 'Product added successfully.',
+        'id'      => (int)$pdo->lastInsertId(),
+    ], 201);
+} catch (Throwable $e) {
+    error_log('products/create failed: ' . $e->getMessage());
+    json_error('Could not save the product. Please try again.', 500);
+}
