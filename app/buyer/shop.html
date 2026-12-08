@@ -1,49 +1,50 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shop | Madi Mart</title>
   <meta name="robots" content="noindex">
-  <title>Shop | Online Marketplace</title>
   <link rel="stylesheet" href="../../css/stylex.css">
 </head>
-<body class="app-body">
-  <header class="app-header">
-    <a class="brand" href="../../index.html">Marketplace</a>
-    <nav aria-label="Buyer navigation">
-      <a href="dashboard.html">Dashboard</a>
-      <a href="shop.html" aria-current="page">Shop</a>
-      <a href="orders.html">Orders</a>
-      <a href="returns.html">Returns</a>
-    </nav>
-    <button class="btn btn-secondary" id="logout-btn" type="button">Logout</button>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="../../index.html">Madi<span>Mart</span></a>
+      <div class="nav-actions">
+        <button id="logout-btn" class="btn btn-outline btn-sm" type="button">Logout</button>
+      </div>
+    </div>
   </header>
 
-  <main class="container">
-    <h1>Shop</h1>
-    <div class="toolbar">
-      <label class="field-inline" for="search">
-        <span class="sr-only">Search products</span>
-        <input id="search" type="search" placeholder="Search products..." autocomplete="off">
-      </label>
-      <select id="category" aria-label="Filter by category">
-        <option value="">All categories</option>
-      </select>
-    </div>
-
-    <div id="alert" class="alert" role="status" aria-live="polite"></div>
-
-    <section id="product-grid" class="product-grid" aria-live="polite">
-      <p class="empty-state">Loading products...</p>
-    </section>
-
-    <aside class="cart-panel" aria-labelledby="cart-title">
-      <h2 id="cart-title">Your cart</h2>
-      <ul id="cart-list" class="cart-list"></ul>
-      <p class="cart-total">Total: <strong id="cart-total">PKR 0</strong></p>
-      <button class="btn btn-primary" id="checkout-btn" type="button">Place order</button>
+  <div class="dash-layout">
+    <aside class="sidebar">
+      <a href="dashboard.html">Dashboard</a>
+      <a class="active" href="shop.html">Shop</a>
+      <a href="orders.html">My orders</a>
+      <a href="returns.html">Returns</a>
     </aside>
-  </main>
+    <main class="dash-main">
+      <h1>Shop</h1>
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="Search products" aria-label="Search products">
+        <select id="category" aria-label="Filter by category"><option value="">All categories</option></select>
+      </div>
+      <div id="product-grid" class="grid"></div>
+
+      <h2>Your cart</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Product</th><th>Qty</th><th>Line total (PKR)</th><th></th></tr></thead>
+          <tbody id="cart-list"></tbody>
+        </table>
+      </div>
+      <p><strong>Total: PKR <span id="cart-total">0</span></strong></p>
+      <button id="checkout-btn" class="btn" type="button">Place order</button>
+    </main>
+  </div>
+
+  <div id="alert" class="alert" role="status" aria-live="polite"></div>
 
   <script src="../../js/common.js"></script>
   <script src="../../js/shop.js"></script>

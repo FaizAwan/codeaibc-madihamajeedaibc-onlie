@@ -1,23 +1,17 @@
-// Buyer dashboard: load totals via AJAX and handle logout
+/* Buyer dashboard: totals loaded via AJAX (JSON). */
+
 async function loadDashboard() {
-  try {
-    const res = await api('api/dashboard/stats.php');
-    const d = res.data || {};
-    document.querySelector('[data-stat="orders"]').textContent = Number(d.orders || 0);
-    document.querySelector('[data-stat="spent"]').textContent =
-      'PKR ' + Number(d.spent || 0).toLocaleString('en-PK');
-    document.querySelector('[data-stat="returns"]').textContent = Number(d.returns || 0);
-  } catch (err) {
-    showAlert(err.message, 'error');
-  }
+  const res = await api('api/dashboard/stats.php');
+  if (!res.ok) { showAlert(res.error, 'error'); return; }
+  document.getElementById('stat-orders').textContent = res.data.orders;
+  document.getElementById('stat-spent').textContent = Number(res.data.spent || 0).toLocaleString('en-PK');
+  document.getElementById('stat-returns').textContent = res.data.open_returns;
 }
 
 async function logout() {
-  try { await api('api/auth/logout.php', { method: 'POST' }); } catch (e) { /* ignore */ }
+  await api('api/auth/logout.php', { method: 'POST' });
   location.href = '../../login.html';
 }
 
-document.addEventListener('DOMContentLoaded', function () {
-  loadDashboard();
-  document.getElementById('logout-btn').addEventListener('click', logout);
-});
+document.getElementById('logout-btn').addEventListener('click', logout);
+loadDashboard();

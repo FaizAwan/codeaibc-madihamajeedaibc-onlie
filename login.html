@@ -1,33 +1,40 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login - Online Marketplace SaaS</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login | Madi Mart</title>
+  <meta name="robots" content="noindex">
   <link rel="stylesheet" href="css/stylex.css">
 </head>
 <body>
   <header class="site-header">
-    <nav class="nav">
-      <a href="index.html" class="brand">Marketplace SaaS</a>
+    <div class="container">
+      <a class="logo" href="index.html">Madi<span>Mart</span></a>
       <div class="nav-actions">
-        <a href="signup.html" class="btn">Sign up</a>
+        <a class="btn" href="signup.html">Sign up</a>
       </div>
-    </nav>
+    </div>
   </header>
 
-  <section class="container">
-    <div class="card form-card">
-      <h1 class="section-title" style="font-size:1.5rem;">Login</h1>
-      <div id="alert" class="alert"></div>
-      <form id="login-form">
-        <div class="form-group"><label for="email">Email</label><input id="email" name="email" type="email" required></div>
-        <div class="form-group"><label for="password">Password</label><input id="password" name="password" type="password" required></div>
-        <button class="btn" type="submit" style="width:100%">Login</button>
+  <main class="section">
+    <div class="container">
+      <h1 style="text-align:center">Login to Madi Mart</h1>
+      <form id="login-form" class="form" novalidate>
+        <label>Email <input name="email" type="email" required autocomplete="username"></label>
+        <label>Password <input name="password" type="password" required autocomplete="current-password"></label>
+        <button class="btn btn-block" type="submit">Login</button>
       </form>
-      <p style="margin-top:14px;font-size:.9rem;">No account? <a href="signup.html">Sign up</a></p>
+      <p style="text-align:center;margin-top:1rem">New here? <a href="signup.html">Create an account</a></p>
     </div>
-  </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; Madi Mart. All rights reserved.</p>
+      <p><a href="index.html">Home</a></p>
+    </div>
+  </footer>
 
   <script src="js/common.js"></script>
   <script src="js/public.js"></script>

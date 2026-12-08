@@ -1,38 +1,52 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>About - Online Marketplace SaaS</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About Madi Mart | Our Mission</title>
+  <meta name="description" content="Learn about Madi Mart, the multi-tenant online marketplace platform built for Pakistani businesses.">
+  <link rel="canonical" href="about.html">
   <link rel="stylesheet" href="css/stylex.css">
 </head>
 <body>
   <header class="site-header">
-    <nav class="nav">
-      <a href="index.html" class="brand">Marketplace SaaS</a>
-      <div class="nav-links">
+    <div class="container">
+      <a class="logo" href="index.html">Madi<span>Mart</span></a>
+      <nav class="nav-links" aria-label="Main">
         <a href="index.html">Home</a>
-        <a href="about.html">About</a>
         <a href="features.html">Features</a>
         <a href="services.html">Services</a>
-        <a href="contact.html">Contact Us</a>
-      </div>
+        <a href="contact.html">Contact</a>
+      </nav>
       <div class="nav-actions">
-        <a href="login.html" class="btn btn-outline">Login</a>
-        <a href="signup.html" class="btn">Sign up</a>
+        <a class="btn btn-outline" href="login.html">Login</a>
+        <a class="btn" href="signup.html">Sign up</a>
       </div>
-    </nav>
+    </div>
   </header>
 
-  <section class="container section">
-    <h1 class="section-title">About us</h1>
-    <p class="section-sub">We help local businesses run their own Daraz-style online marketplace.</p>
-    <div class="card">
-      <p>Our platform is multi-tenant: every business (tenant) gets its own private space with sellers, products, buyers, orders, payments, reviews and returns. Your data is never mixed with other businesses. A monthly subscription of PKR 6,000 keeps everything running, and a super admin manages plans and payments.</p>
+  <main class="section">
+    <div class="container">
+      <h1>About Madi Mart</h1>
+      <p>Madi Mart was built to help Pakistani businesses sell online without the cost of building a marketplace from scratch.</p>
+      <h2>Our mission</h2>
+      <p>Give every business a complete, secure and easy-to-run online shop in PKR.</p>
+      <h2>Our values</h2>
+      <div class="grid">
+        <article class="card"><h3>Simple</h3><p>Plain screens that anyone can use.</p></article>
+        <article class="card"><h3>Secure</h3><p>Each business sees only its own data.</p></article>
+        <article class="card"><h3>Fair</h3><p>Transparent pricing of PKR 6,000 per month.</p></article>
+      </div>
     </div>
-  </section>
+  </main>
 
-  <footer class="site-footer">© Online Marketplace SaaS · <a href="contact.html">Contact</a></footer>
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; Madi Mart. All rights reserved.</p>
+      <p><a href="contact.html">Contact us</a> &middot; <a href="login.html">Login</a></p>
+    </div>
+  </footer>
+
   <script src="js/common.js"></script>
 </body>
 </html>

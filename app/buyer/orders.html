@@ -1,39 +1,44 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Orders | Madi Mart</title>
   <meta name="robots" content="noindex">
-  <title>My Orders | Online Marketplace</title>
   <link rel="stylesheet" href="../../css/stylex.css">
 </head>
-<body class="app-body">
-  <header class="app-header">
-    <a class="brand" href="../../index.html">Marketplace</a>
-    <nav aria-label="Buyer navigation">
-      <a href="dashboard.html">Dashboard</a>
-      <a href="shop.html">Shop</a>
-      <a href="orders.html" aria-current="page">Orders</a>
-      <a href="returns.html">Returns</a>
-    </nav>
-    <button class="btn btn-secondary" id="logout-btn" type="button">Logout</button>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="../../index.html">Madi<span>Mart</span></a>
+      <div class="nav-actions">
+        <button id="logout-btn" class="btn btn-outline btn-sm" type="button">Logout</button>
+      </div>
+    </div>
   </header>
 
-  <main class="container">
-    <h1>My orders</h1>
-    <div id="alert" class="alert" role="status" aria-live="polite"></div>
-    <div id="orders" class="table-wrap" aria-live="polite">
-      <p class="empty-state">Loading orders...</p>
-    </div>
-  </main>
-
-  <!-- Shared modal used by common.js -->
-  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
-    <div class="modal-box">
-      <h2 id="modal-title"></h2>
-      <div id="modal-body"></div>
-    </div>
+  <div class="dash-layout">
+    <aside class="sidebar">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="shop.html">Shop</a>
+      <a class="active" href="orders.html">My orders</a>
+      <a href="returns.html">Returns</a>
+    </aside>
+    <main class="dash-main">
+      <h1>My orders</h1>
+      <div class="toolbar">
+        <button class="btn btn-sm" type="button" onclick="window.print()">Print report</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Order</th><th>Total (PKR)</th><th>Status</th><th>Date</th><th></th></tr></thead>
+          <tbody id="orders"></tbody>
+        </table>
+      </div>
+    </main>
   </div>
+
+  <div id="alert" class="alert" role="status" aria-live="polite"></div>
 
   <script src="../../js/common.js"></script>
   <script src="../../js/orders.js"></script>

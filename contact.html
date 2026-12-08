@@ -1,43 +1,58 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Contact Us - Online Marketplace SaaS</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact Madi Mart | Get in Touch</title>
+  <meta name="description" content="Contact the Madi Mart team for demos, pricing and onboarding help.">
+  <link rel="canonical" href="contact.html">
   <link rel="stylesheet" href="css/stylex.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ContactPage",
+    "name": "Contact Madi Mart"
+  }
+  </script>
 </head>
 <body>
   <header class="site-header">
-    <nav class="nav">
-      <a href="index.html" class="brand">Marketplace SaaS</a>
-      <div class="nav-links">
+    <div class="container">
+      <a class="logo" href="index.html">Madi<span>Mart</span></a>
+      <nav class="nav-links" aria-label="Main">
         <a href="index.html">Home</a>
         <a href="about.html">About</a>
         <a href="features.html">Features</a>
         <a href="services.html">Services</a>
-        <a href="contact.html">Contact Us</a>
-      </div>
+      </nav>
       <div class="nav-actions">
-        <a href="login.html" class="btn btn-outline">Login</a>
-        <a href="signup.html" class="btn">Sign up</a>
+        <a class="btn btn-outline" href="login.html">Login</a>
+        <a class="btn" href="signup.html">Sign up</a>
       </div>
-    </nav>
+    </div>
   </header>
 
-  <section class="container section">
-    <div class="card form-card" style="margin:0 auto;">
-      <h1 class="section-title" style="font-size:1.5rem;">Contact Us</h1>
-      <div id="alert" class="alert"></div>
-      <form id="contact-form">
-        <div class="form-group"><label for="name">Your name</label><input id="name" name="name" required></div>
-        <div class="form-group"><label for="email">Email</label><input id="email" name="email" type="email" required></div>
-        <div class="form-group"><label for="message">Message</label><textarea id="message" name="message" required></textarea></div>
-        <button class="btn" type="submit" style="width:100%">Send message</button>
+  <main class="section">
+    <div class="container">
+      <h1>Contact Us</h1>
+      <form id="contact-form" class="form" novalidate>
+        <label>Name <input name="name" required></label>
+        <label>Email <input name="email" type="email" required></label>
+        <label>Phone <input name="phone"></label>
+        <label>Subject <input name="subject" required></label>
+        <label>Message <textarea name="message" required></textarea></label>
+        <button class="btn" type="submit">Send message</button>
       </form>
     </div>
-  </section>
+  </main>
 
-  <footer class="site-footer">© Online Marketplace SaaS</footer>
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; Madi Mart. All rights reserved.</p>
+      <p><a href="login.html">Login</a></p>
+    </div>
+  </footer>
+
   <script src="js/common.js"></script>
   <script src="js/public.js"></script>
 </body>

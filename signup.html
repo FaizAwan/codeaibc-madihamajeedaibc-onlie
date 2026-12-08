@@ -1,45 +1,51 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sign up - Online Marketplace SaaS</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign up | Madi Mart</title>
+  <meta name="description" content="Create your Madi Mart marketplace account. PKR 6,000 per month, 30 days to start.">
+  <meta name="robots" content="noindex">
   <link rel="stylesheet" href="css/stylex.css">
 </head>
 <body>
   <header class="site-header">
-    <nav class="nav">
-      <a href="index.html" class="brand">Marketplace SaaS</a>
+    <div class="container">
+      <a class="logo" href="index.html">Madi<span>Mart</span></a>
       <div class="nav-actions">
-        <a href="login.html" class="btn btn-outline">Login</a>
+        <a class="btn btn-outline" href="login.html">Login</a>
       </div>
-    </nav>
+    </div>
   </header>
 
-  <section class="container">
-    <div class="card form-card">
-      <h1 class="section-title" style="font-size:1.5rem;">Create your business account</h1>
-      <p class="section-sub">Monthly plan: PKR 6,000. Your account activates after payment approval.</p>
-      <div id="alert" class="alert"></div>
-      <form id="signup-form">
-        <div class="form-group"><label for="business_name">Business name</label><input id="business_name" name="business_name" required></div>
-        <div class="form-group"><label for="name">Your name</label><input id="name" name="name" required></div>
-        <div class="form-group"><label for="email">Email</label><input id="email" name="email" type="email" required></div>
-        <div class="form-group"><label for="password">Password (min 8 characters)</label><input id="password" name="password" type="password" minlength="8" required></div>
-        <div class="form-group">
-          <label for="payment_method">Payment method</label>
-          <select id="payment_method" name="payment_method">
+  <main class="section">
+    <div class="container">
+      <h1 style="text-align:center">Create your Madi Mart</h1>
+      <p style="text-align:center">Plan: PKR 6,000 / month</p>
+      <form id="signup-form" class="form" novalidate>
+        <label>Business name <input name="business_name" required></label>
+        <label>Owner name <input name="owner_name" required></label>
+        <label>Email <input name="email" type="email" required autocomplete="email"></label>
+        <label>Password <input name="password" type="password" minlength="8" required autocomplete="new-password"></label>
+        <label>Payment method
+          <select name="payment_method">
             <option value="jazzcash">JazzCash</option>
             <option value="easypaisa">EasyPaisa</option>
             <option value="card">Card</option>
-            <option value="bank_transfer">Bank transfer (approved by super admin)</option>
+            <option value="bank">Bank transfer</option>
           </select>
-        </div>
-        <div class="form-group"><label for="payment_reference">Transaction reference (optional)</label><input id="payment_reference" name="payment_reference"></div>
-        <button class="btn" type="submit" style="width:100%">Sign up & pay PKR 6,000</button>
+        </label>
+        <button class="btn btn-block" type="submit">Create account</button>
       </form>
+      <p style="text-align:center;margin-top:1rem">Already have an account? <a href="login.html">Login</a></p>
     </div>
-  </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; Madi Mart. All rights reserved.</p>
+    </div>
+  </footer>
 
   <script src="js/common.js"></script>
   <script src="js/public.js"></script>
