@@ -1,52 +1,107 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Shop | Madi Mart</title>
-  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../css/stylex.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop Products | Buy Online</title>
+  <meta name="description" content="Browse and buy electronics, clothing, footwear, home and accessories. Search, filter by category, and place your order in a few clicks.">
+  <link rel="canonical" href="app/buyer/shop.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Shop Products | Buy Online">
+  <meta property="og:description" content="Search and buy quality products across electronics, clothing, footwear, home and accessories.">
+  <meta property="og:image" content="images/logo.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Shop Products | Buy Online">
+  <meta name="twitter:description" content="Search and buy quality products across electronics, clothing, footwear, home and accessories.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/stylex.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "name": "Shop Products",
+    "description": "Browse and buy products across several categories.",
+    "url": "app/buyer/shop.html"
+  }
+  </script>
 </head>
-<body>
+<body class="page-shop">
+
   <header class="site-header">
-    <nav class="nav container" aria-label="Buyer navigation">
-      <a class="logo" href="../../index.html" aria-label="Madi Mart home">
-        <img src="../../images/logo.svg" width="40" height="40" alt="" aria-hidden="true">
-        <span>Madi Mart</span>
-      </a>
-      <ul class="nav-links">
-        <li><a href="dashboard.html">Dashboard</a></li>
-        <li><a href="shop.html" aria-current="page">Shop</a></li>
-        <li><a href="orders.html">Orders</a></li>
-        <li><a href="returns.html">Returns</a></li>
-        <li><a href="../../login.html">Logout</a></li>
-      </ul>
+    <a class="brand" href="index.html">
+      <img src="images/logo.svg" alt="Store logo" width="36" height="36">
+      <span>Store</span>
+    </a>
+    <nav class="site-nav" aria-label="Buyer navigation">
+      <a href="app/buyer/dashboard.html">Dashboard</a>
+      <a href="app/buyer/shop.html" aria-current="page">Shop</a>
+      <a href="app/buyer/orders.html">Orders</a>
+      <a href="app/buyer/returns.html">Returns</a>
+      <a href="login.html">Log out</a>
     </nav>
   </header>
 
-  <main class="container shop-layout">
-    <section class="shop-products" aria-labelledby="products-title">
-      <div class="shop-toolbar">
-        <h1 id="products-title">Shop</h1>
-        <input id="search" type="search" placeholder="Search products" aria-label="Search products">
-        <select id="category" aria-label="Filter by category">
-          <option value="">All categories</option>
-        </select>
-      </div>
-      <p id="shop-status" class="form-status" role="status" aria-live="polite"></p>
-      <div id="product-grid" class="product-grid"></div>
+  <main class="shop-main">
+    <section class="shop-hero">
+      <h1>Shop products</h1>
+      <p class="shop-hero__lead">Find what you need, add it to your cart and check out in one step.</p>
     </section>
 
-    <aside class="cart" aria-labelledby="cart-title">
-      <h2 id="cart-title">Your cart</h2>
-      <ul id="cart-items" class="cart-items"></ul>
-      <p class="cart-total">Total: <strong id="cart-total">PKR 0</strong></p>
-      <button id="checkout-btn" type="button" class="btn btn-primary" disabled>Place order</button>
-      <p id="checkout-status" class="form-status" role="status" aria-live="polite"></p>
-    </aside>
+    <section class="shop-toolbar" aria-label="Product search and filters">
+      <form id="shopSearchForm" class="search-form" role="search">
+        <label for="searchInput" class="visually-hidden">Search products</label>
+        <input id="searchInput" type="search" name="q" placeholder="Search products" autocomplete="off">
+
+        <label for="categoryFilter" class="visually-hidden">Filter by category</label>
+        <select id="categoryFilter" name="category">
+          <option value="">All categories</option>
+        </select>
+
+        <button type="submit" class="btn btn-primary">Search</button>
+      </form>
+      <p id="shopStatus" class="shop-status" aria-live="polite"></p>
+    </section>
+
+    <div class="shop-layout">
+      <section class="product-section" aria-labelledby="productsHeading">
+        <h2 id="productsHeading" class="section-title">Products</h2>
+
+        <div id="productGrid" class="product-grid" aria-busy="true">
+          <!-- Loading skeletons, replaced by renderProducts() -->
+          <div class="product-card product-card--skeleton" aria-hidden="true"></div>
+          <div class="product-card product-card--skeleton" aria-hidden="true"></div>
+          <div class="product-card product-card--skeleton" aria-hidden="true"></div>
+          <div class="product-card product-card--skeleton" aria-hidden="true"></div>
+        </div>
+
+        <div id="emptyState" class="empty-state" hidden>
+          <h3>No products found</h3>
+          <p>Try a different search word or choose another category.</p>
+        </div>
+
+        <nav id="pagination" class="pagination" aria-label="Product pages" hidden></nav>
+      </section>
+
+      <aside class="cart-panel" aria-labelledby="cartHeading">
+        <h2 id="cartHeading" class="section-title">Your cart</h2>
+        <ul id="cartItems" class="cart-items">
+          <li class="cart-empty">Your cart is empty.</li>
+        </ul>
+        <div class="cart-total">
+          <span>Total</span>
+          <strong id="cartTotal">PKR 0</strong>
+        </div>
+        <button id="checkoutBtn" type="button" class="btn btn-primary btn-block" disabled>Place order</button>
+        <p id="cartMessage" class="cart-message" aria-live="polite"></p>
+      </aside>
+    </div>
   </main>
 
-  <script src="../../js/common.js"></script>
-  <script src="../../js/shop.js"></script>
+  <footer class="site-footer">
+    <p>&copy; <span id="year"></span> Store. All rights reserved.</p>
+  </footer>
+
+  <script src="js/common.js"></script>
+  <script src="js/shop.js"></script>
 </body>
 </html>
