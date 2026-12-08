@@ -1,23 +1,17 @@
 <?php
-/* ==========================================================================
-   Madi Mart - application configuration
-   Credentials should be provided through environment variables in production.
-   ========================================================================== */
+/**
+ * Central site configuration.
+ * Change SITE_NAME here and every page/API that reads it will update.
+ */
 
 declare(strict_types=1);
 
-define('SITE_NAME', 'Madi Mart');
-define('SITE_TAGLINE', 'Shop smarter with Madi Mart');
-define('SITE_URL', getenv('SITE_URL') ?: 'http://localhost:8000');
-define('SITE_LOGO', 'favicon.svg');
-define('SUPPORT_EMAIL', getenv('SUPPORT_EMAIL') ?: 'support@madimart.local');
+const SITE_NAME    = 'Madi Mart';
+const SITE_TAGLINE = 'Shop smart. Shop pink.';
+const SITE_URL     = 'https://example.com/';
 
-define('DB_HOST', getenv('DB_HOST') ?: '127.0.0.1');
-define('DB_PORT', getenv('DB_PORT') ?: '3306');
-define('DB_NAME', getenv('DB_NAME') ?: 'madi_mart');
-define('DB_USER', getenv('DB_USER') ?: 'root');
-define('DB_PASS', getenv('DB_PASS') ?: '');
-define('DB_CHARSET', 'utf8mb4');
-
-define('MAIL_FROM_NAME', SITE_NAME);
-define('MAIL_FROM_EMAIL', SUPPORT_EMAIL);
+const DB_HOST = 'localhost';
+const DB_NAME = 'madi_mart';
+const DB_USER = 'root';
+const DB_PASS = '';
+const DB_CHARSET = 'utf8mb4';

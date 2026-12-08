@@ -1,164 +1,149 @@
-/* ===========================================================
-   CodeAIBC shared helpers: brand, API calls, alerts, modals,
-   and sidebar auth (Login / Logout).
-   =========================================================== */
+/**
+ * common.js: shared helpers for every page.
+ * Brand name is defined once here (SITE_NAME) so it can be changed in one place.
+ */
 
-const BRAND_NAME = 'Madi Mart';
+const SITE_NAME = 'Madi Mart';
 
-/** Returns the brand markup used in headers and sidebars. */
+/** Returns the brand HTML used in headers and footers. */
 function brandHTML() {
-  return `<span class="brand-icon" aria-hidden="true">🛒</span>
-          <span class="brand-text">${BRAND_NAME}<span class="brand-accent">.</span></span>`;
+  return `
+    <span class="brand-icon" aria-hidden="true">M</span>
+    <span class="brand-text">Madi<span class="brand-accent"> Mart</span></span>
+  `;
 }
 
-/** Puts the brand into every element with the .brand class. */
+/** Fills every element with class "brand" and updates the document title. */
 function applyBrand() {
   document.querySelectorAll('.brand').forEach((el) => {
     el.innerHTML = brandHTML();
+    el.setAttribute('aria-label', SITE_NAME);
   });
-  // Keep the browser tab title in sync with the brand name.
-  document.title = document.title.replace(/CodeAIBC/gi, BRAND_NAME);
+  document.querySelectorAll('[data-site-name]').forEach((el) => {
+    el.textContent = SITE_NAME;
+  });
+  if (!document.title.includes(SITE_NAME)) {
+    document.title = `${document.title.split('|')[0].trim()} | ${SITE_NAME}`;
+  }
 }
 
-/** Escapes text before inserting it into HTML. */
+/** Escapes a string for safe insertion into HTML. */
 function esc(value) {
-  return String(value ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
+  return String(value ?? '').replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[c]));
 }
 
-/** Small fetch wrapper that always returns JSON and throws on errors. */
+/** Small wrapper around fetch for JSON APIs with relative paths. */
 async function api(url, options = {}) {
   const res = await fetch(url, {
+    headers: { 'Content-Type': 'application/json' },
     credentials: 'same-origin',
-    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
     ...options,
+    body: options.body && typeof options.body !== 'string'
+      ? JSON.stringify(options.body)
+      : options.body,
   });
-  let data = null;
-  try {
-    data = await res.json();
-  } catch (_) {
-    data = null;
-  }
-  if (!res.ok) {
-    const message = (data && data.error) || `Request failed (${res.status})`;
-    throw new Error(message);
-  }
+  let data = {};
+  try { data = await res.json(); } catch (_) { /* non-JSON response */ }
+  if (!res.ok) throw new Error(data.message || `Request failed (${res.status})`);
   return data;
 }
 
-/** Shows a temporary alert box at the top of the page. */
+/** Shows a temporary alert box (success or error). */
 function showAlert(message, type = 'success') {
-  let box = document.getElementById('alert-box');
+  let box = document.querySelector('.alert-box');
   if (!box) {
     box = document.createElement('div');
-    box.id = 'alert-box';
     box.className = 'alert-box';
     box.setAttribute('role', 'status');
+    box.setAttribute('aria-live', 'polite');
     document.body.appendChild(box);
   }
   box.textContent = message;
-  box.className = `alert-box show alert-${type}`;
-  clearTimeout(showAlert._timer);
-  showAlert._timer = setTimeout(() => {
-    box.classList.remove('show');
-  }, 3500);
+  box.dataset.type = type;
+  box.classList.add('show');
+  clearTimeout(box._timer);
+  box._timer = setTimeout(() => box.classList.remove('show'), 3500);
 }
 
-/** Filters table rows by the text typed in a search input. */
-function filterTable(inputId, tableId) {
-  const term = (document.getElementById(inputId)?.value || '').toLowerCase();
+/** Filters table rows by search text. */
+function filterTable(input, tableId) {
+  const term = input.value.trim().toLowerCase();
   document.querySelectorAll(`#${tableId} tbody tr`).forEach((row) => {
-    row.style.display = row.textContent.toLowerCase().includes(term) ? '' : 'none';
+    row.hidden = term !== '' && !row.textContent.toLowerCase().includes(term);
   });
 }
 
-/** Opens a modal by id. */
 function openModal(id) {
-  document.getElementById(id)?.classList.add('open');
+  const el = document.getElementById(id);
+  if (el) { el.classList.add('open'); el.setAttribute('aria-hidden', 'false'); }
 }
 
-/** Closes a modal by id. */
 function closeModal(id) {
-  document.getElementById(id)?.classList.remove('open');
+  const el = document.getElementById(id);
+  if (el) { el.classList.remove('open'); el.setAttribute('aria-hidden', 'true'); }
 }
 
-/** Prints the current report section. */
 function printReport() {
   window.print();
 }
 
-/* -----------------------------------------------------------
-   Sidebar auth: shows Login when logged out, Logout when in.
-   Expects <ul id="sidebar-auth"> inside the sidebar footer.
-   ----------------------------------------------------------- */
-
-/** Renders the Login link or Logout button inside #sidebar-auth. */
+/** Renders the Login or Logout item in the sidebar, based on session state. */
 function renderSidebarAuth(user) {
   const list = document.getElementById('sidebar-auth');
   if (!list) return;
-
-  const current = (location.pathname.split('/').pop() || '').toLowerCase();
+  const onLoginPage = location.pathname.endsWith('/login.html');
 
   if (user) {
     list.innerHTML = `
       <li>
-        <button type="button" class="nav-link nav-link-button" id="sidebar-logout-btn">
-          <span class="nav-icon" aria-hidden="true">⏻</span>
+        <button type="button" class="nav-link nav-link-button" id="sidebar-logout">
+          <span class="nav-icon" aria-hidden="true">&#x23FB;</span>
           <span>Logout</span>
         </button>
       </li>`;
-    document.getElementById('sidebar-logout-btn')
-      ?.addEventListener('click', sidebarLogout);
+    document.getElementById('sidebar-logout')
+      .addEventListener('click', sidebarLogout);
   } else {
-    const active = current === 'login.html';
     list.innerHTML = `
       <li>
-        <a href="login.html" class="nav-link${active ? ' active' : ''}"
-           ${active ? 'aria-current="page"' : ''}>
-          <span class="nav-icon" aria-hidden="true">🔑</span>
+        <a href="login.html" class="nav-link${onLoginPage ? ' active' : ''}"
+           ${onLoginPage ? 'aria-current="page"' : ''}>
+          <span class="nav-icon" aria-hidden="true">&#x1F511;</span>
           <span>Login</span>
         </a>
       </li>`;
   }
 }
 
-/** Logs the user out, then sends them to the home page. */
-async function sidebarLogout() {
-  const btn = document.getElementById('sidebar-logout-btn');
-  if (btn) {
-    btn.disabled = true;
-    btn.classList.add('loading');
-  }
+/** Logs the user out and returns to the login page. */
+async function sidebarLogout(event) {
+  const btn = event.currentTarget;
+  btn.classList.add('loading');
+  btn.disabled = true;
   try {
     await api('api/auth/logout.php', { method: 'POST' });
-    window.location.href = 'index.html';
+    showAlert('You have been logged out.', 'success');
+    setTimeout(() => { location.href = 'login.html'; }, 600);
   } catch (err) {
     showAlert(err.message || 'Logout failed. Please try again.', 'error');
-    if (btn) {
-      btn.disabled = false;
-      btn.classList.remove('loading');
-    }
+    btn.classList.remove('loading');
+    btn.disabled = false;
   }
 }
 
-/** Checks the session and renders the right sidebar entry. */
+/** Checks the session on load and fills the sidebar accordingly. */
 async function initSidebarAuth() {
-  if (!document.getElementById('sidebar-auth')) return;
-  let user = null;
   try {
     const data = await api('api/auth/me.php');
-    user = data && data.user ? data.user : null;
+    renderSidebarAuth(data.user || null);
   } catch (_) {
-    user = null;
+    renderSidebarAuth(null);
   }
-  renderSidebarAuth(user);
 }
 
 document.addEventListener('DOMContentLoaded', () => {
   applyBrand();
-  initSidebarAuth();
+  if (document.getElementById('sidebar-auth')) initSidebarAuth();
 });

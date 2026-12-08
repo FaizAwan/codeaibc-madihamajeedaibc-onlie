@@ -1,45 +1,21 @@
-# CodeAIBC Project: Run Guide
+# Madi Mart
 
-## Requirements
-- PHP 8.0 or newer (with the `pdo_mysql` extension enabled)
-- MySQL 8 or MariaDB 10.4 or newer
-- A local server: XAMPP, WAMP, MAMP, or the PHP built-in server
+Madi Mart is a pink-themed e-commerce web app with a public website and a buyer dashboard. Customers can browse products, place orders, track order status, request returns, and contact support.
 
-## 1. Create the database
-1. Open phpMyAdmin (or the MySQL command line).
-2. Create an empty database, for example `codeaibc`.
-3. Import `database/schema.sql` first.
-4. Then import `database/seed.sql` (it adds the sample data and test accounts).
+## Features
 
-Both files are safe to re-run because the schema drops and recreates tables.
+- Public pages: home, about, features, services and contact
+- Signup, login and logout with a sidebar Login/Logout item
+- Buyer dashboard, shop, orders and returns
+- PHP API with prepared MySQL statements
 
-## 2. Configure credentials
-Open `config/config.php` and set the database host, name, user and password to match your local MySQL. Do not put real passwords in front-end files.
+## Setup
 
-## 3. Start the server
-Option A (XAMPP/WAMP/MAMP): copy the project folder into `htdocs` (or `www`), then open:
-`http://localhost/<your-folder-name>/`
+1. Import `database/schema.sql` and optionally `database/seed.sql` into MySQL.
+2. Update `config/config.php` with your database credentials. The brand name is set once in `SITE_NAME`.
+3. Serve the project folder with a local PHP server, for example `php -S localhost:8000`.
+4. Open `http://localhost:8000/index.html`.
 
-Option B (PHP built-in server): from the project folder run:
-```
-php -S localhost:8000
-```
-Then open `http://localhost:8000/`.
+## Theme
 
-## 4. Check the setup
-Open `http://localhost:8000/diagnostic.php` (or the matching URL on XAMPP). It reports:
-- PHP version and whether `pdo_mysql` is loaded
-- Whether `config/config.php` loads
-- Whether the database connection works
-
-Remove `diagnostic.php` before you publish the site.
-
-## 5. Test accounts
-Use the accounts listed at the top of `database/seed.sql`.
-
-## Troubleshooting
-- **"Could not connect to the database"**: check the credentials in `config/config.php`, and make sure MySQL is running.
-- **Blank page or PHP error**: turn on `display_errors` locally, then read the first error line.
-- **`pdo_mysql` missing**: enable `extension=pdo_mysql` in `php.ini` and restart the server.
-- **404 on API calls**: open the site from the project root so the relative `api/` paths resolve.
-- **Logged-in pages redirect to login**: log in first; sessions are required for the buyer pages.
+Colours are defined as design tokens in `css/stylex.css` (the `--pink-*` scale and the semantic `--primary` colour).
