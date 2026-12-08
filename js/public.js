@@ -1,97 +1,86 @@
-/* ==========================================================
-   PUBLIC PAGES SCRIPT
-   Edit your contact details in ONE place: CONTACT_INFO below.
-   ========================================================== */
-
-// ---- Yahan apni real details likhein ----
+// ============================================================
+// CONTACT INFO - edit this block to change the details shown
+// on the Contact Us page. Keep the layout code below untouched.
+// ============================================================
 const CONTACT_INFO = {
-  name: 'Madi Mart Support',
-  email: 'info@example.com',
+  name: 'Madiha Majeed',
+  email: 'aibc1.madihamajeed@gmail.com',
   phone: '+92 300 0000000',
-  phoneLink: '+923000000000',
-  address: 'Your street address, Your city, Pakistan',
+  address: 'Your Address, City, Pakistan',
   hours: 'Mon - Sat, 9:00 AM - 6:00 PM'
 };
 
-// Fill the contact info card on contact.html (only runs if the card exists)
+// Fill the contact info block (if present on the page)
 function fillContactInfo() {
-  const set = (id, value) => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = value;
+  const map = {
+    'contact-name': CONTACT_INFO.name,
+    'contact-email': CONTACT_INFO.email,
+    'contact-phone': CONTACT_INFO.phone,
+    'contact-address': CONTACT_INFO.address,
+    'contact-hours': CONTACT_INFO.hours
   };
-  set('contact-name', CONTACT_INFO.name);
-  set('contact-hours', CONTACT_INFO.hours);
-  set('contact-address', CONTACT_INFO.address);
-
-  const email = document.getElementById('contact-email');
-  if (email) {
-    email.href = 'mailto:' + CONTACT_INFO.email;
-    email.textContent = CONTACT_INFO.email;
-  }
-  const phone = document.getElementById('contact-phone');
-  if (phone) {
-    phone.href = 'tel:' + CONTACT_INFO.phoneLink;
-    phone.textContent = CONTACT_INFO.phone;
-  }
+  Object.keys(map).forEach(function (id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = map[id];
+    if (id === 'contact-email') el.setAttribute('href', 'mailto:' + CONTACT_INFO.email);
+    if (id === 'contact-phone') el.setAttribute('href', 'tel:' + CONTACT_INFO.phone.replace(/\s+/g, ''));
+  });
 }
 
-// Client-side validation helpers
+// Basic email format check (server validates again)
 function isValidEmail(value) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 }
 
+// Show a status message under the contact form
 function setStatus(el, message, type) {
   el.textContent = message;
   el.classList.remove('form-status-success', 'form-status-error');
-  if (type) el.classList.add('form-status-' + type);
+  if (type === 'success') el.classList.add('form-status-success');
+  if (type === 'error') el.classList.add('form-status-error');
 }
 
-// Contact form: validates, shows loading/success/error, posts to the API
+// Contact form submission to api/public/contact.php
 function setupContactForm() {
   const form = document.getElementById('contact-form');
   if (!form) return;
   const status = document.getElementById('contact-status');
   const submitBtn = form.querySelector('button[type="submit"]');
 
-  form.addEventListener('submit', async (e) => {
+  form.addEventListener('submit', async function (e) {
     e.preventDefault();
-    const name = form.name.value.trim();
-    const email = form.email.value.trim();
-    const message = form.message.value.trim();
+    const data = Object.fromEntries(new FormData(form).entries());
 
-    if (!name || !email || !message) {
-      setStatus(status, 'Please fill in all fields.', 'error');
+    if (!data.name || !data.email || !data.message) {
+      setStatus(status, 'Please fill in all required fields.', 'error');
       return;
     }
-    if (!isValidEmail(email)) {
+    if (!isValidEmail(data.email)) {
       setStatus(status, 'Please enter a valid email address.', 'error');
       return;
     }
 
     submitBtn.disabled = true;
-    submitBtn.textContent = 'Sending...';
-    setStatus(status, 'Sending your message...', null);
+    submitBtn.classList.add('loading');
+    setStatus(status, 'Sending your message...', '');
 
     try {
-      await api('api/public/contact.php', {
-        method: 'POST',
-        body: JSON.stringify({ name, email, message })
-      });
-      form.reset();
+      await api('api/public/contact.php', { method: 'POST', body: JSON.stringify(data) });
       setStatus(status, 'Thanks! Your message has been sent.', 'success');
+      form.reset();
     } catch (err) {
       setStatus(status, err.message || 'Something went wrong. Please try again.', 'error');
     } finally {
       submitBtn.disabled = false;
-      submitBtn.textContent = 'Send message';
+      submitBtn.classList.remove('loading');
     }
   });
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  const yearEl = document.getElementById('year');
-  if (yearEl) yearEl.textContent = new Date().getFullYear();
-
+document.addEventListener('DOMContentLoaded', function () {
+  const year = document.getElementById('year');
+  if (year) year.textContent = new Date().getFullYear();
   fillContactInfo();
   setupContactForm();
 });
