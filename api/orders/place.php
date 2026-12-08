@@ -1,88 +1,154 @@
 <?php
-// POST api/orders/place.php  body: { items: [{product_id, quantity}], payment_method }
-// Checks stock, writes the order, reduces stock and credits sellers.
-// Everything happens in ONE transaction: if any step fails, nothing changes.
-require_once __DIR__ . '/../_bootstrap.php';
+/**
+ * api/orders/place.php
+ * --------------------
+ * Places an order for the logged-in buyer.
+ *
+ * Expected JSON body:
+ *   {
+ *     "csrf": "...",
+ *     "method": "cod" | "jazzcash" | "easypaisa" | "card" | "bank_transfer",
+ *     "items": [ { "product_id": 1, "quantity": 2 }, ... ]
+ *   }
+ *
+ * Business rules enforced here:
+ *   - Prices are read from the database, never from the browser.
+ *   - Order total = sum(quantity * unit_price), computed on the server.
+ *   - Stock is checked and reduced in ONE transaction. If any item has
+ *     too little stock, the whole order is rejected and nothing changes.
+ *   - Each item is credited to its seller (seller_id saved per item).
+ */
 
-$user = require_login();
-tenant_guard($user);
-if ($user['role'] !== 'buyer') json_error('Only buyers can place orders.', 403);
+require_once __DIR__ . '/../bootstrap.php';
 
-$in     = body();
-$items  = $in['items'] ?? [];
-$method = clean($in['payment_method'] ?? 'cash_on_delivery');
-
-if (!is_array($items) || count($items) === 0) json_error('Your cart is empty.');
-if (!in_array($method, ['cash_on_delivery', 'jazzcash', 'easypaisa', 'card'], true)) {
-    json_error('Unknown payment method.');
+// Only POST is allowed for placing an order.
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    json_error('Method not allowed.', 405);
 }
 
-$tenantId = (int)$user['tenant_id'];
-$commission = 0.10; // 10% platform commission (could come from a settings table)
+$user = require_active_tenant();
+require_role(['buyer']);     // require_role re-checks login, fine to call twice
+require_csrf();
+
+$body   = input();
+$method = clean($body['method'] ?? 'cod', 20);
+$items  = $body['items'] ?? [];
+
+$allowedMethods = ['cod', 'jazzcash', 'easypaisa', 'card', 'bank_transfer'];
+if (!in_array($method, $allowedMethods, true)) {
+    json_error('Please choose a valid payment method.', 422);
+}
+if (!is_array($items) || count($items) === 0) {
+    json_error('Your cart is empty.', 422);
+}
+
+// Normalise and validate the requested items.
+$requested = [];   // product_id => quantity
+foreach ($items as $item) {
+    $pid = (int)($item['product_id'] ?? 0);
+    $qty = (int)($item['quantity'] ?? 0);
+    if ($pid <= 0 || $qty <= 0 || $qty > 999) {
+        json_error('Each cart item needs a valid product and quantity.', 422);
+    }
+    $requested[$pid] = ($requested[$pid] ?? 0) + $qty;
+}
 
 $pdo = db();
-$pdo->beginTransaction();
+$tenantId = (int)$user['tenant_id'];
+
+// Find this buyer's row (the buyer table links to users).
+$buyerStmt = $pdo->prepare(
+    'SELECT id FROM buyers WHERE user_id = ? AND tenant_id = ? LIMIT 1'
+);
+$buyerStmt->execute([(int)$user['id'], $tenantId]);
+$buyer = $buyerStmt->fetch();
+if (!$buyer) {
+    json_error('Buyer profile not found. Please complete your profile.', 404);
+}
+
 try {
-    // Find the buyer row for this user (same tenant)
-    $b = $pdo->prepare('SELECT id FROM buyers WHERE user_id = ? AND tenant_id = ?');
-    $b->execute([$user['id'], $tenantId]);
-    $buyer = $b->fetch();
-    if (!$buyer) throw new Exception('Buyer profile not found.');
+    $pdo->beginTransaction();
 
-    $total = 0.0;
-    $lines = [];
-
-    foreach ($items as $it) {
-        $pid = (int)($it['product_id'] ?? 0);
-        $qty = (int)($it['quantity'] ?? 0);
-        if ($pid <= 0 || $qty <= 0) throw new Exception('Invalid cart item.');
-
-        // Lock the product row so two buyers cannot oversell the same stock
-        $p = $pdo->prepare('SELECT id, seller_id, name, price_pkr, stock FROM products
-                            WHERE id = ? AND tenant_id = ? AND status = "active" FOR UPDATE');
-        $p->execute([$pid, $tenantId]);
-        $prod = $p->fetch();
-        if (!$prod) throw new Exception('A product in your cart is no longer available.');
-        if ((int)$prod['stock'] < $qty) {
-            throw new Exception($prod['name'] . ' has only ' . $prod['stock'] . ' left in stock.');
-        }
-
-        $line = round((float)$prod['price_pkr'] * $qty, 2);
-        $total += $line;
-        $lines[] = ['prod' => $prod, 'qty' => $qty, 'line' => $line];
+    // Lock the product rows so two buyers cannot oversell the same stock.
+    $placeholders = implode(',', array_fill(0, count($requested), '?'));
+    $productStmt = $pdo->prepare(
+        "SELECT id, seller_id, price, stock_qty, name
+           FROM products
+          WHERE tenant_id = ? AND id IN ($placeholders)
+          FOR UPDATE"
+    );
+    $productStmt->execute(array_merge([$tenantId], array_keys($requested)));
+    $products = [];
+    foreach ($productStmt->fetchAll() as $p) {
+        $products[(int)$p['id']] = $p;
     }
 
-    // 1. Create the order
-    $o = $pdo->prepare('INSERT INTO orders (tenant_id, buyer_id, total_pkr, status) VALUES (?, ?, ?, "placed")');
-    $o->execute([$tenantId, $buyer['id'], $total]);
+    // Check every item before changing anything.
+    $total = 0.0;
+    foreach ($requested as $pid => $qty) {
+        if (!isset($products[$pid])) {
+            throw new RuntimeException('One of the products is no longer available.');
+        }
+        $p = $products[$pid];
+        if ((int)$p['stock_qty'] < $qty) {
+            throw new RuntimeException(
+                'Not enough stock for "' . $p['name'] . '". Please reduce the quantity.'
+            );
+        }
+        $total += $qty * (float)$p['price'];
+    }
+
+    // Create the order header.
+    $orderStmt = $pdo->prepare(
+        'INSERT INTO orders (tenant_id, buyer_id, status, total)
+         VALUES (?, ?, "placed", ?)'
+    );
+    $orderStmt->execute([$tenantId, (int)$buyer['id'], round($total, 2)]);
     $orderId = (int)$pdo->lastInsertId();
 
-    // 2. Items, stock reduction and seller credit
-    foreach ($lines as $l) {
-        $prod = $l['prod'];
-        $ins = $pdo->prepare('INSERT INTO order_items
-            (tenant_id, order_id, product_id, seller_id, quantity, unit_price_pkr, line_total_pkr)
-            VALUES (?, ?, ?, ?, ?, ?, ?)');
-        $ins->execute([$tenantId, $orderId, $prod['id'], $prod['seller_id'],
-                       $l['qty'], $prod['price_pkr'], $l['line']]);
-
-        $upd = $pdo->prepare('UPDATE products SET stock = stock - ? WHERE id = ? AND tenant_id = ?');
-        $upd->execute([$l['qty'], $prod['id'], $tenantId]);
+    // Create item rows and reduce stock.
+    $itemStmt = $pdo->prepare(
+        'INSERT INTO order_items
+            (tenant_id, order_id, product_id, seller_id, quantity, unit_price)
+         VALUES (?, ?, ?, ?, ?, ?)'
+    );
+    $stockStmt = $pdo->prepare(
+        'UPDATE products SET stock_qty = stock_qty - ?
+          WHERE id = ? AND tenant_id = ?'
+    );
+    foreach ($requested as $pid => $qty) {
+        $p = $products[$pid];
+        $itemStmt->execute([
+            $tenantId, $orderId, $pid, (int)$p['seller_id'], $qty, (float)$p['price'],
+        ]);
+        $stockStmt->execute([$qty, $pid, $tenantId]);
     }
 
-    // 3. Payment record (cash on delivery stays pending until delivered)
-    $payStatus = $method === 'cash_on_delivery' ? 'pending' : 'paid';
-    $pay = $pdo->prepare('INSERT INTO payments (tenant_id, order_id, method, amount_pkr, status, reference)
-                          VALUES (?, ?, ?, ?, ?, ?)');
-    $pay->execute([$tenantId, $orderId, $method, $total, $payStatus, 'ORD-' . $orderId]);
-
-    // 4. First tracking entry
-    $tr = $pdo->prepare('INSERT INTO order_tracking (tenant_id, order_id, status, note) VALUES (?, ?, "placed", ?)');
-    $tr->execute([$tenantId, $orderId, 'Order received']);
+    // Record the payment as pending (cod is paid on delivery).
+    $payStmt = $pdo->prepare(
+        'INSERT INTO payments (tenant_id, order_id, method, amount, status)
+         VALUES (?, ?, ?, ?, "pending")'
+    );
+    $payStmt->execute([$tenantId, $orderId, $method, round($total, 2)]);
 
     $pdo->commit();
-    json_out(['message' => 'Order #' . $orderId . ' placed.', 'data' => ['order_id' => $orderId, 'total_pkr' => $total]]);
+    json_out([
+        'order_id' => $orderId,
+        'total'    => round($total, 2),
+        'status'   => 'placed',
+    ], 201);
+
+} catch (RuntimeException $e) {
+    // Our own, safe messages (stock, missing product) are shown to the user.
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    json_error($e->getMessage(), 409);
 } catch (Throwable $e) {
-    $pdo->rollBack();
-    json_error($e->getMessage() ?: 'Could not place order.', 422);
+    // Unexpected errors: roll back and hide the technical details.
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    error_log('Order placement failed: ' . $e->getMessage());
+    json_error('Could not place your order. Please try again.', 500);
 }

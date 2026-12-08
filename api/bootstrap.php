@@ -1,85 +1,197 @@
 <?php
-// Shared helpers for every API endpoint: JSON output, session, auth, tenant check.
-require_once __DIR__ . '/../config/db.php';
+/**
+ * api/bootstrap.php
+ * ------------------
+ * The ONE shared bootstrap for all API endpoints.
+ * Every endpoint in api/ should include this file (directly or via a
+ * small wrapper). It provides:
+ *   - secure session start
+ *   - JSON response helpers ({ok, data, error})
+ *   - input reading (JSON or form)
+ *   - CSRF token create/verify
+ *   - login, role and tenant guards
+ *   - a PDO connection (from config/db.php)
+ */
 
-session_start();
+declare(strict_types=1);
 
-function json_out(array $data, int $code = 200): void {
-    http_response_code($code);
+// ---- Secure session settings (set before session_start) -------------
+if (session_status() === PHP_SESSION_NONE) {
+    ini_set('session.use_strict_mode', '1');
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path'     => '/',
+        'httponly' => true,            // JavaScript cannot read the cookie
+        'samesite' => 'Lax',
+        'secure'   => !empty($_SERVER['HTTPS']), // true only on HTTPS
+    ]);
+    session_start();
+}
+
+// ---- Database connection ---------------------------------------------
+require_once __DIR__ . '/../config/db.php';   // defines db(): PDO
+
+// ---- JSON response helpers -------------------------------------------
+
+/**
+ * Send a successful JSON response and stop.
+ */
+function json_out(mixed $data = null, int $status = 200): never
+{
+    http_response_code($status);
     header('Content-Type: application/json; charset=utf-8');
-    echo json_encode($data, JSON_UNESCAPED_UNICODE);
+    echo json_encode(['ok' => true, 'data' => $data, 'error' => null],
+        JSON_UNESCAPED_UNICODE);
     exit;
 }
 
-function json_error(string $msg, int $code = 400): void {
-    json_out(['ok' => false, 'error' => $msg], $code);
+/**
+ * Send an error JSON response and stop.
+ * Never pass database or stack-trace details into $message.
+ */
+function json_error(string $message, int $status = 400): never
+{
+    http_response_code($status);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['ok' => false, 'data' => null, 'error' => $message],
+        JSON_UNESCAPED_UNICODE);
+    exit;
 }
 
-// Reads JSON body if sent, otherwise form/query params.
-function input(): array {
-    $raw = file_get_contents('php://input');
-    if ($raw && str_starts_with(trim($raw), '{')) {
-        $data = json_decode($raw, true);
-        if (is_array($data)) return $data;
+// ---- Input helpers ----------------------------------------------------
+
+/**
+ * Read the request body. Accepts JSON (fetch with application/json)
+ * or regular form data. Returns an associative array.
+ */
+function input(): array
+{
+    $type = $_SERVER['CONTENT_TYPE'] ?? '';
+    if (stripos($type, 'application/json') !== false) {
+        $raw  = file_get_contents('php://input');
+        $data = json_decode($raw ?: '[]', true);
+        return is_array($data) ? $data : [];
     }
-    return array_merge($_GET, $_POST);
+    return $_POST;
 }
 
-function require_csrf(): void {
-    $token = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
-    if (!$token || !hash_equals($_SESSION['csrf'] ?? '', $token)) {
-        json_error('Invalid security token. Refresh the page and try again.', 419);
+/**
+ * Trim a string and cap its length, for safe storage.
+ */
+function clean(mixed $value, int $max = 255): string
+{
+    return mb_substr(trim((string)($value ?? '')), 0, $max);
+}
+
+// ---- CSRF protection --------------------------------------------------
+
+/**
+ * Get (and create once) the CSRF token for this session.
+ * Send it to the page so AJAX requests can echo it back.
+ */
+function csrf_token(): string
+{
+    if (empty($_SESSION['csrf'])) {
+        $_SESSION['csrf'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf'];
+}
+
+/**
+ * Stop the request unless a valid CSRF token is sent with it.
+ * Used on every state-changing (POST) endpoint.
+ */
+function require_csrf(): void
+{
+    $sent = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? (input()['csrf'] ?? '');
+    if (!is_string($sent) || empty($_SESSION['csrf'])
+        || !hash_equals($_SESSION['csrf'], $sent)) {
+        json_error('Security token invalid. Please refresh the page.', 419);
     }
 }
 
-// Returns the logged-in user or stops with 401.
-function current_user(): array {
-    if (empty($_SESSION['user_id'])) json_error('Please log in first.', 401);
-    $stmt = db()->prepare('SELECT * FROM users WHERE id = ? AND is_active = 1');
-    $stmt->execute([$_SESSION['user_id']]);
-    $user = $stmt->fetch();
-    if (!$user) {
-        session_destroy();
-        json_error('Your account is no longer active.', 401);
-    }
-    return $user;
-}
+// ---- Authentication and authorisation guards -------------------------
 
-// Ensures a tenant user has an active, paid subscription and is not suspended.
-function require_active_tenant(array $user): int {
-    if ($user['role'] === 'super_admin') json_error('Super admins use the admin panel.', 403);
-    $stmt = db()->prepare('SELECT status FROM tenants WHERE id = ?');
-    $stmt->execute([$user['tenant_id']]);
-    $tenant = $stmt->fetch();
-    if (!$tenant || $tenant['status'] !== 'active') {
-        json_error('This business account is suspended. Contact support.', 403);
+/**
+ * Return the logged-in user row (as array) or null.
+ * Loads a fresh copy from the database each time so a disabled
+ * account is blocked immediately.
+ */
+function current_user(): ?array
+{
+    if (empty($_SESSION['user_id'])) {
+        return null;
+    }
+    static $cache = null;
+    if ($cache !== null) {
+        return $cache;
     }
     $stmt = db()->prepare(
-        "SELECT id, ends_at FROM subscriptions
-         WHERE tenant_id = ? AND status = 'active' AND ends_at > NOW()
-         ORDER BY ends_at DESC LIMIT 1"
+        'SELECT id, tenant_id, email, role, active
+           FROM users WHERE id = ? LIMIT 1'
     );
-    $stmt->execute([$user['tenant_id']]);
-    if (!$stmt->fetch()) {
-        json_error('Your subscription is unpaid or expired. Please renew (PKR 6,000 / month).', 402);
+    $stmt->execute([(int)$_SESSION['user_id']]);
+    $row = $stmt->fetch();
+    if (!$row || (int)$row['active'] !== 1) {
+        return null;
     }
-    return (int)$user['tenant_id'];
+    $cache = $row;
+    return $cache;
 }
 
-// Role gate: returns the tenant id if the role is allowed.
-function require_role(array $user, array $roles): int {
-    $tenantId = require_active_tenant($user);
-    if (!in_array($user['role'], $roles, true)) json_error('You do not have permission for this page.', 403);
-    return $tenantId;
-}
-
-function require_super_admin(): array {
+/**
+ * Stop unless someone is logged in. Returns the user row.
+ */
+function require_login(): array
+{
     $user = current_user();
-    if ($user['role'] !== 'super_admin') json_error('Admins only.', 403);
+    if (!$user) {
+        json_error('Please log in first.', 401);
+    }
     return $user;
 }
 
-function csrf_token(): string {
-    if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(32));
-    return $_SESSION['csrf'];
+/**
+ * Stop unless the logged-in user has one of the allowed roles.
+ * Example: require_role(['admin', 'seller']);
+ */
+function require_role(array $roles): array
+{
+    $user = require_login();
+    if (!in_array($user['role'], $roles, true)) {
+        json_error('You do not have permission for this action.', 403);
+    }
+    return $user;
+}
+
+/**
+ * Stop unless the tenant of the logged-in user is active
+ * (subscription not unpaid or expired). Super admin has no tenant.
+ * Returns the user row. Blocks tenant features for unpaid tenants.
+ */
+function require_active_tenant(): array
+{
+    $user = require_login();
+    if ($user['role'] === 'super_admin') {
+        return $user;
+    }
+    $stmt = db()->prepare(
+        'SELECT status, subscription_end FROM tenants WHERE id = ? LIMIT 1'
+    );
+    $stmt->execute([(int)$user['tenant_id']]);
+    $t = $stmt->fetch();
+    $expired = $t && $t['subscription_end'] !== null
+        && strtotime((string)$t['subscription_end']) < time();
+    if (!$t || $t['status'] !== 'active' || $expired) {
+        json_error('Your subscription is not active. Please renew.', 402);
+    }
+    return $user;
+}
+
+/**
+ * Stop unless the user is a platform super admin.
+ */
+function require_super_admin(): array
+{
+    return require_role(['super_admin']);
 }
